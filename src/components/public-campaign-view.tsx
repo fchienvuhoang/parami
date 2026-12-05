@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Eye, HeartHandshake, Loader2, Search, Sparkles, X } from "lucide-react";
+import { Download, Eye, HeartHandshake, Loader2, Search, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PublicPageFooter } from "@/components/public-page-chrome";
@@ -48,58 +48,36 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
   return (
     <div className="public-page">
       <header className="public-detail-hero relative overflow-hidden border-y border-emerald-900/10">
-        <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-12 lg:py-16">
-          <div>
-            <div className="flex items-center gap-4 sm:gap-5">
-              <Image
-                src="/parami-logo.png"
-                alt="Logo Pāramī Group"
-                width={112}
-                height={112}
-                priority
-                className="h-20 w-20 shrink-0 rounded-full border-2 border-white object-cover shadow-lg shadow-rose-950/10 lg:h-28 lg:w-28"
-              />
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-2 rounded-full bg-emerald-950 px-3 py-1.5 text-xs font-medium text-white shadow-sm">
-                  <Sparkles className="h-3.5 w-3.5 text-emerald-200" />
-                  Thiện pháp <span className="font-mono text-emerald-100">{data.code}</span>
-                </span>
-                <span className={`rounded-full border bg-white/70 px-3 py-1.5 text-xs font-medium backdrop-blur ${statusClassNames[data.status]}`}>
-                  {statusLabels[data.status]}
-                </span>
+        <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-5">
+          <div className="flex items-start gap-3">
+            <Image src="/parami-logo.png" alt="Logo Pāramī Group" width={48} height={48} priority className="h-10 w-10 shrink-0 rounded-full border border-white object-cover sm:h-12 sm:w-12" />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                <span className="font-medium text-emerald-800">Thiện pháp <span className="break-all font-mono">{data.code}</span></span>
+                <span className={`rounded-full border px-2 py-0.5 font-medium ${statusClassNames[data.status]}`}>{statusLabels[data.status]}</span>
               </div>
-            </div>
-
-            <div className="mt-7 flex items-start gap-4">
-              <span className="hidden rounded-2xl bg-white/70 p-3 text-emerald-700 shadow-sm ring-1 ring-rose-100 backdrop-blur sm:block">
-                <HeartHandshake className="h-7 w-7" />
-              </span>
-              <div className="min-w-0 rounded-2xl border border-white/[0.65] bg-white/[0.55] p-4 shadow-lg shadow-rose-950/5 backdrop-blur-[1.5px] lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-700">DĀNA PĀRAMĪ</p>
-                <h1 className="mt-2 max-w-2xl font-serif text-xl font-medium leading-snug sm:text-4xl tracking-[-0.03em] text-emerald-950 drop-shadow-[0_1px_0_rgba(255,255,255,0.9)] lg:text-5xl lg:font-medium lg:drop-shadow-none">
-                  {data.name}
-                </h1>
-                {data.description ? (
-                  <p className="mt-4 max-w-2xl text-sm leading-7 text-stone-600 sm:text-base">{data.description}</p>
-                ) : null}
-              </div>
+              <h1 className="mt-1 text-base font-semibold leading-snug text-emerald-950 sm:text-xl">{data.name}</h1>
+              {data.description ? <p className="mt-2 whitespace-pre-wrap break-words text-xs leading-5 text-stone-600 sm:text-sm">{data.description}</p> : null}
             </div>
           </div>
-
-          <div className="overflow-hidden rounded-2xl border border-white/80 bg-white/80 shadow-xl shadow-rose-950/5 backdrop-blur">
-            <div className="border-b border-emerald-100 bg-emerald-950 px-5 py-5 text-white">
-              <p className="text-xs font-medium uppercase tracking-wider text-emerald-200">Tịnh tài hiện còn</p>
-              <p className="mt-2 text-xl font-semibold tracking-tight sm:text-3xl">{money(data.balance)}</p>
+          <dl className="mt-4 grid grid-cols-2 overflow-hidden rounded-xl border border-emerald-900/10 bg-white/75 sm:grid-cols-4">
+            <div className="bg-emerald-950 px-3 py-3 text-white sm:px-4">
+              <dt className="text-[11px] text-emerald-200">Tịnh tài hiện còn</dt>
+              <dd className="mt-1 break-words text-base font-semibold tabular-nums sm:text-lg">{money(data.balance)}</dd>
             </div>
-            <div className="grid grid-cols-2 divide-x divide-emerald-100">
-              <HeroStat label="Đã hùn phước" value={money(data.income)} tone="rose" />
-              <HeroStat label="Đã cúng dường" value={money(data.expenses)} tone="amber" />
+            <div className="px-3 py-3 sm:px-4">
+              <dt className="text-[11px] text-stone-500">Đã hùn phước</dt>
+              <dd className="mt-1 break-words text-sm font-semibold tabular-nums text-emerald-800 sm:text-base">{money(data.income)}</dd>
             </div>
-            <div className="flex items-center justify-between border-t border-emerald-100 px-5 py-3 text-xs text-stone-500">
-              <span>Số lượt hùn phước</span>
-              <span className="font-semibold text-emerald-950">{data.transactionCount.toLocaleString("vi-VN")}</span>
+            <div className="border-t border-emerald-900/10 px-3 py-3 sm:border-l sm:border-t-0 sm:px-4">
+              <dt className="text-[11px] text-stone-500">Đã cúng dường</dt>
+              <dd className="mt-1 break-words text-sm font-semibold tabular-nums text-amber-700 sm:text-base">{money(data.expenses)}</dd>
             </div>
-          </div>
+            <div className="border-l border-t border-emerald-900/10 px-3 py-3 sm:border-t-0 sm:px-4">
+              <dt className="text-[11px] text-stone-500">Số lượt hùn phước</dt>
+              <dd className="mt-1 text-sm font-semibold tabular-nums text-emerald-950 sm:text-base">{data.transactionCount.toLocaleString("vi-VN")}</dd>
+            </div>
+          </dl>
         </div>
       </header>
 
@@ -602,17 +580,6 @@ function PublicDetailRow({
       <dd className={`${stacked ? "whitespace-pre-wrap break-words text-left leading-6" : "break-all text-right"} font-medium text-zinc-900 ${mono ? "font-mono text-xs" : ""}`}>
         {value}
       </dd>
-    </div>
-  );
-}
-
-function HeroStat({ label, value, tone }: { label: string; value: string; tone: "rose" | "amber" }) {
-  const color = tone === "rose" ? "text-emerald-700" : "text-amber-700";
-
-  return (
-    <div className="px-5 py-4">
-      <div className="text-xs text-stone-500">{label}</div>
-      <div className={`mt-1 text-sm font-semibold sm:text-base ${color}`}>{value}</div>
     </div>
   );
 }
