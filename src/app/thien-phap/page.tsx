@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowRight, HeartHandshake, Sparkles } from "lucide-react";
-import Image from "next/image";
+import { PublicPageHeader, PublicPageFooter } from "@/components/public-page-chrome";
 import { connection } from "next/server";
 import { getCachedPublicCampaignList } from "@/lib/public-campaign";
 
@@ -16,45 +16,35 @@ export default async function PublicCampaignListPage() {
   const campaigns = await getCachedPublicCampaignList();
 
   return (
-    <main className="min-h-screen bg-[#fffaf5] px-4 py-6 text-zinc-950 sm:px-6 sm:py-10">
-      <div className="mx-auto max-w-4xl space-y-6">
-        <header className="overflow-hidden rounded-3xl border border-amber-100 bg-gradient-to-br from-[#fff4e7] via-white to-emerald-50 p-5 shadow-lg shadow-amber-950/5 sm:p-8">
-          <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
-            <Image
-              src="/parami-logo.png"
-              alt="Pāramī Group"
-              width={112}
-              height={112}
-              priority
-              className="h-24 w-24 shrink-0 rounded-full border-2 border-white object-cover shadow-lg sm:h-28 sm:w-28"
-            />
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-800">
-                <Sparkles className="h-3.5 w-3.5" />
-                Pāramī Group
-              </div>
-              <h1 className="mt-3 text-2xl font-semibold leading-tight tracking-tight text-zinc-950 sm:text-4xl">
-                Các thiện pháp đang thực hiện
-              </h1>
-              <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-stone-600 sm:mx-0 sm:text-base">
-                Kính mời quý thí chủ xem thông tin và danh sách hùn phước công khai của từng thiện pháp.
-              </p>
-            </div>
+    <main className="public-page">
+      <PublicPageHeader />
+      <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
+        <header className="public-list-hero">
+          <div className="relative z-10 max-w-2xl">
+            <p className="public-eyebrow"><Sparkles aria-hidden="true" className="h-3.5 w-3.5" /> DĀNA PĀRAMĪ · BỐ THÍ BA LA MẬT</p>
+            <h1 className="mt-6 font-serif text-4xl leading-[1.15] tracking-tight text-emerald-950 sm:text-6xl">Cùng gieo duyên lành,<br /><span className="text-emerald-700">lan tỏa phước báu.</span></h1>
+            <p className="mt-6 max-w-lg text-sm leading-7 text-stone-600 sm:text-base">Kính mời quý thí chủ đồng hành cùng Pāramī Group trong các thiện pháp và theo dõi danh sách hùn phước công khai.</p>
+            <a href="#thien-phap" className="mt-7 inline-flex items-center gap-3 rounded-full bg-emerald-900 px-6 py-3.5 text-sm font-medium text-white transition hover:bg-emerald-800">Khám phá các thiện pháp<ArrowRight aria-hidden="true" className="h-4 w-4" /></a>
           </div>
+          <div aria-hidden="true" className="public-hero-art"><HeartHandshake strokeWidth={0.7} /></div>
         </header>
-
-        <section aria-label="Danh sách thiện pháp" className="grid gap-4 sm:grid-cols-2">
-          {campaigns.map((campaign) => (
+        <div id="thien-phap" className="mb-6 mt-12 flex scroll-mt-6 flex-wrap items-end justify-between gap-3">
+          <div><p className="public-eyebrow">KẾT NỐI THIỆN TÂM</p><h2 className="mt-2 font-serif text-3xl text-emerald-950">Các thiện pháp đang thực hiện</h2></div>
+          <span className="rounded-full border border-emerald-900/10 bg-white px-3 py-1.5 text-xs text-stone-600">{campaigns.length} thiện pháp</span>
+        </div>
+        <section aria-label="Danh sách thiện pháp" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {campaigns.map((campaign, index) => (
             <article
               key={campaign.code}
-              className="flex min-w-0 flex-col rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md"
+              className="public-campaign-card group"
             >
+              <div className="mb-6 flex items-center justify-between"><span className="font-mono text-xs text-stone-400">{String(index + 1).padStart(2, "0")}</span><span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-700"><span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />Đang thực hiện</span></div>
               <div className="flex items-start gap-3">
                 <span className="shrink-0 rounded-xl bg-emerald-50 p-2.5 text-emerald-700">
                   <HeartHandshake className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="break-words text-lg font-semibold leading-7 text-zinc-950">{campaign.name}</h2>
+                  <h3 className="break-words text-lg font-semibold leading-7 text-zinc-950">{campaign.name}</h3>
                   <p className="mt-1 break-all font-mono text-xs text-zinc-400">{campaign.code}</p>
                 </div>
               </div>
@@ -69,7 +59,7 @@ export default async function PublicCampaignListPage() {
 
               <a
                 href={`/thien-phap/${encodeURIComponent(campaign.code)}`}
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-medium text-white hover:bg-emerald-800"
+                className="mt-6 inline-flex w-full items-center justify-between gap-2 border-t border-stone-100 pt-5 text-sm font-semibold text-emerald-800 transition group-hover:text-emerald-600"
               >
                 Xem thiện pháp
                 <ArrowRight className="h-4 w-4" />
@@ -86,10 +76,8 @@ export default async function PublicCampaignListPage() {
           </section>
         ) : null}
 
-        <footer className="pb-4 text-center text-xs text-stone-400">
-          Trang công khai chỉ hiển thị thông tin các thiện pháp đang thực hiện.
-        </footer>
       </div>
+      <PublicPageFooter />
     </main>
   );
 }

@@ -3,6 +3,7 @@
 import { Download, Eye, HeartHandshake, Loader2, Search, Sparkles, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PublicPageHeader, PublicPageFooter } from "@/components/public-page-chrome";
 import { downloadElementAsPng } from "@/lib/download-image";
 import type { PublicCampaignData, PublicCampaignTransaction } from "@/lib/public-campaign";
 import { redactPhoneNumbers } from "@/lib/privacy";
@@ -11,13 +12,13 @@ import { normalizeTransferText } from "@/lib/text";
 const MONTHLY_EXPENSE_CAMPAIGN_CODES = new Set(["quy-hang-thang", "quy-nhom-1"]);
 
 const statusLabels = {
-  ACTIVE: "Đang chạy",
+  ACTIVE: "Đang thực hiện",
   PAUSED: "Tạm dừng",
   COMPLETED: "Hoàn tất",
 };
 
 const statusClassNames = {
-  ACTIVE: "border-rose-200 bg-rose-50 text-rose-700",
+  ACTIVE: "border-emerald-200 bg-emerald-50 text-emerald-700",
   PAUSED: "border-amber-200 bg-amber-50 text-amber-700",
   COMPLETED: "border-zinc-200 bg-zinc-50 text-zinc-600",
 };
@@ -45,30 +46,10 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
   }, [data.transactions, normalizedQuery]);
 
   return (
-    <div className="min-h-screen bg-[#fff8f3] text-zinc-950">
-      <header className="relative overflow-hidden border-b border-rose-100 bg-[#fff1ea]">
-        <Image
-          src="/devas-hero-bg-mobile-v1.png"
-          alt=""
-          fill
-          priority
-          sizes="(max-width: 1023px) 100vw, 1px"
-          aria-hidden="true"
-          className="pointer-events-none object-cover object-center opacity-60 sm:opacity-65 lg:hidden"
-        />
-        <Image
-          src="/devas-hero-bg-v2.jpg"
-          alt=""
-          fill
-          priority
-          sizes="(min-width: 1024px) 100vw, 1px"
-          aria-hidden="true"
-          className="pointer-events-none hidden object-cover object-center lg:block"
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/5 via-[#fff8f3]/10 to-[#fff1ea]/50 lg:from-white/20 lg:via-[#fff8f3]/35 lg:to-[#fff1ea]/80" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-white/20 lg:from-white/15 lg:via-transparent lg:to-white/15" />
-
-        <div className="relative mx-auto grid max-w-5xl gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-12 lg:py-14">
+    <div className="public-page">
+      <PublicPageHeader />
+      <header className="public-detail-hero relative overflow-hidden border-y border-emerald-900/10">
+        <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-12 lg:py-16">
           <div>
             <div className="flex items-center gap-4 sm:gap-5">
               <Image
@@ -80,9 +61,9 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
                 className="h-20 w-20 shrink-0 rounded-full border-2 border-white object-cover shadow-lg shadow-rose-950/10 lg:h-28 lg:w-28"
               />
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-2 rounded-full bg-rose-950 px-3 py-1.5 text-xs font-medium text-white shadow-sm">
-                  <Sparkles className="h-3.5 w-3.5 text-rose-200" />
-                  Thiện pháp <span className="font-mono text-rose-100">{data.code}</span>
+                <span className="inline-flex items-center gap-2 rounded-full bg-emerald-950 px-3 py-1.5 text-xs font-medium text-white shadow-sm">
+                  <Sparkles className="h-3.5 w-3.5 text-emerald-200" />
+                  Thiện pháp <span className="font-mono text-emerald-100">{data.code}</span>
                 </span>
                 <span className={`rounded-full border bg-white/70 px-3 py-1.5 text-xs font-medium backdrop-blur ${statusClassNames[data.status]}`}>
                   {statusLabels[data.status]}
@@ -91,12 +72,12 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
             </div>
 
             <div className="mt-7 flex items-start gap-4">
-              <span className="hidden rounded-2xl bg-white/70 p-3 text-rose-700 shadow-sm ring-1 ring-rose-100 backdrop-blur sm:block">
+              <span className="hidden rounded-2xl bg-white/70 p-3 text-emerald-700 shadow-sm ring-1 ring-rose-100 backdrop-blur sm:block">
                 <HeartHandshake className="h-7 w-7" />
               </span>
               <div className="min-w-0 rounded-2xl border border-white/[0.65] bg-white/[0.55] p-4 shadow-lg shadow-rose-950/5 backdrop-blur-[1.5px] lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-rose-700">DĀNA PĀRAMĪ</p>
-                <h1 className="mt-2 max-w-2xl text-3xl font-bold leading-tight tracking-[-0.03em] text-rose-950 drop-shadow-[0_1px_0_rgba(255,255,255,0.9)] lg:text-4xl lg:font-semibold lg:drop-shadow-none">
+                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-700">DĀNA PĀRAMĪ</p>
+                <h1 className="mt-2 max-w-2xl font-serif text-4xl font-medium leading-tight tracking-[-0.03em] text-emerald-950 drop-shadow-[0_1px_0_rgba(255,255,255,0.9)] lg:text-5xl lg:font-medium lg:drop-shadow-none">
                   {data.name}
                 </h1>
                 {data.description ? (
@@ -107,23 +88,23 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
           </div>
 
           <div className="overflow-hidden rounded-2xl border border-white/80 bg-white/80 shadow-xl shadow-rose-950/5 backdrop-blur">
-            <div className="border-b border-rose-100 bg-rose-950 px-5 py-5 text-white">
-              <p className="text-xs font-medium uppercase tracking-wider text-rose-200">Tịnh tài hiện còn</p>
+            <div className="border-b border-emerald-100 bg-emerald-950 px-5 py-5 text-white">
+              <p className="text-xs font-medium uppercase tracking-wider text-emerald-200">Tịnh tài hiện còn</p>
               <p className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{money(data.balance)}</p>
             </div>
-            <div className="grid grid-cols-2 divide-x divide-rose-100">
+            <div className="grid grid-cols-2 divide-x divide-emerald-100">
               <HeroStat label="Đã hùn phước" value={money(data.income)} tone="rose" />
               <HeroStat label="Đã cúng dường" value={money(data.expenses)} tone="amber" />
             </div>
-            <div className="flex items-center justify-between border-t border-rose-100 px-5 py-3 text-xs text-stone-500">
+            <div className="flex items-center justify-between border-t border-emerald-100 px-5 py-3 text-xs text-stone-500">
               <span>Số lượt hùn phước</span>
-              <span className="font-semibold text-rose-950">{data.transactionCount.toLocaleString("vi-VN")}</span>
+              <span className="font-semibold text-emerald-950">{data.transactionCount.toLocaleString("vi-VN")}</span>
             </div>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-4 px-4 py-4 sm:px-6">
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
         {data.transfers.length > 0 ? (
           <section className="rounded-md border border-amber-200 bg-amber-50 p-3 shadow-sm sm:p-4">
             <h2 className="text-base font-semibold text-amber-950">Điều chuyển nội bộ</h2>
@@ -148,7 +129,7 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
         ) : null}
 
         {showMonthlyExpenses ? (
-          <section className="rounded-md border border-zinc-200 bg-white p-3 shadow-sm sm:p-4">
+          <section className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-sm shadow-stone-900/[0.02] sm:p-6">
             <div>
               <h2 className="text-sm font-semibold text-zinc-950">Thống kê thu và chi theo tháng</h2>
               <p className="mt-1 text-xs text-zinc-500">Tổng tịnh tài thu vào và các khoản cúng dường trong từng tháng</p>
@@ -220,7 +201,7 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
           </section>
         ) : null}
 
-        <section className="rounded-md border border-zinc-200 bg-white p-3 shadow-sm sm:p-4">
+        <section className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-sm shadow-stone-900/[0.02] sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-emerald-800 text-white shadow-sm shadow-emerald-900/20">
@@ -236,6 +217,8 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
             <div className="relative w-full sm:max-w-sm">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
               <input
+                aria-label="Tìm theo phương danh hoặc nội dung"
+                type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Tìm theo phương danh hoặc nội dung"
@@ -244,7 +227,7 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
             </div>
           </div>
 
-          <div className="mt-4 space-y-2 md:hidden">
+          <div className="mt-4 space-y-2 lg:hidden">
             {filteredTransactions.map((transaction, index) => (
               <PublicTransactionCard
                 key={transaction.id}
@@ -256,7 +239,7 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
             {filteredTransactions.length === 0 ? <EmptyState /> : null}
           </div>
 
-          <div className="mt-4 hidden overflow-hidden rounded-xl border border-emerald-200 shadow-sm shadow-emerald-950/5 md:block">
+          <div className="mt-4 hidden overflow-hidden rounded-xl border border-emerald-200 shadow-sm shadow-emerald-950/5 lg:block">
             <div className="min-w-0">
               <table className="responsive-table w-full text-left text-sm">
                 <thead className="sticky top-0 z-10 bg-gradient-to-r from-emerald-100 via-emerald-50 to-amber-50 text-[11px] uppercase tracking-[0.1em] text-emerald-900 shadow-sm">
@@ -290,6 +273,7 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
           </div>
         </section>
       </main>
+      <PublicPageFooter />
       {detailTransaction ? (
         <PublicTransactionDetailModal
           transaction={detailTransaction}
@@ -313,7 +297,7 @@ function PublicTransactionCard({
   const meta = transactionMeta(transaction);
 
   return (
-    <article className="mobile-compact-card overflow-hidden rounded-xl border border-emerald-200 bg-white shadow-sm shadow-emerald-950/5">
+    <article className="public-transaction-card overflow-hidden rounded-xl border border-emerald-200 bg-white shadow-sm shadow-emerald-950/5">
       <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-emerald-50 via-white to-amber-50/70 px-3 py-3">
         <div className="flex min-w-0 items-center gap-3">
           <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-white text-xs font-semibold tabular-nums text-emerald-700 shadow-sm">
@@ -624,7 +608,7 @@ function PublicDetailRow({
 }
 
 function HeroStat({ label, value, tone }: { label: string; value: string; tone: "rose" | "amber" }) {
-  const color = tone === "rose" ? "text-rose-700" : "text-amber-700";
+  const color = tone === "rose" ? "text-emerald-700" : "text-amber-700";
 
   return (
     <div className="px-5 py-4">
