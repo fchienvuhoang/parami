@@ -1,17 +1,4 @@
-import Image from "next/image";
-import Link from "next/link";
 import { HeartHandshake } from "lucide-react";
-
-export function PublicPageHeader() {
-  return (
-    <nav aria-label="Điều hướng công khai" className="public-nav">
-      <Link href="/thien-phap" className="flex min-w-0 items-center gap-3 rounded-lg">
-        <Image src="/parami-logo.png" alt="" width={44} height={44} priority className="h-11 w-11 rounded-full border border-stone-200 object-cover" />
-        <span><span className="block text-base font-semibold tracking-tight text-emerald-950">Pāramī Group</span><span className="block text-[10px] uppercase tracking-[0.2em] text-stone-500">Cùng nhau gieo thiện lành</span></span>
-      </Link>
-    </nav>
-  );
-}
 
 export function PublicPageFooter() {
   return (

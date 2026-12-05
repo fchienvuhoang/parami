@@ -3,7 +3,7 @@
 import { Download, Eye, HeartHandshake, Loader2, Search, Sparkles, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PublicPageHeader, PublicPageFooter } from "@/components/public-page-chrome";
+import { PublicPageFooter } from "@/components/public-page-chrome";
 import { downloadElementAsPng } from "@/lib/download-image";
 import type { PublicCampaignData, PublicCampaignTransaction } from "@/lib/public-campaign";
 import { redactPhoneNumbers } from "@/lib/privacy";
@@ -47,7 +47,6 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
 
   return (
     <div className="public-page">
-      <PublicPageHeader />
       <header className="public-detail-hero relative overflow-hidden border-y border-emerald-900/10">
         <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-12 lg:py-16">
           <div>
@@ -77,7 +76,7 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
               </span>
               <div className="min-w-0 rounded-2xl border border-white/[0.65] bg-white/[0.55] p-4 shadow-lg shadow-rose-950/5 backdrop-blur-[1.5px] lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-700">DĀNA PĀRAMĪ</p>
-                <h1 className="mt-2 max-w-2xl font-serif text-2xl font-medium leading-tight sm:text-4xl tracking-[-0.03em] text-emerald-950 drop-shadow-[0_1px_0_rgba(255,255,255,0.9)] lg:text-5xl lg:font-medium lg:drop-shadow-none">
+                <h1 className="mt-2 max-w-2xl font-serif text-xl font-medium leading-snug sm:text-4xl tracking-[-0.03em] text-emerald-950 drop-shadow-[0_1px_0_rgba(255,255,255,0.9)] lg:text-5xl lg:font-medium lg:drop-shadow-none">
                   {data.name}
                 </h1>
                 {data.description ? (
@@ -90,7 +89,7 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
           <div className="overflow-hidden rounded-2xl border border-white/80 bg-white/80 shadow-xl shadow-rose-950/5 backdrop-blur">
             <div className="border-b border-emerald-100 bg-emerald-950 px-5 py-5 text-white">
               <p className="text-xs font-medium uppercase tracking-wider text-emerald-200">Tịnh tài hiện còn</p>
-              <p className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{money(data.balance)}</p>
+              <p className="mt-2 text-xl font-semibold tracking-tight sm:text-3xl">{money(data.balance)}</p>
             </div>
             <div className="grid grid-cols-2 divide-x divide-emerald-100">
               <HeroStat label="Đã hùn phước" value={money(data.income)} tone="rose" />

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowRight, HeartHandshake } from "lucide-react";
-import { PublicPageHeader, PublicPageFooter } from "@/components/public-page-chrome";
+import { PublicPageFooter } from "@/components/public-page-chrome";
 import { connection } from "next/server";
 import { getCachedPublicCampaignList } from "@/lib/public-campaign";
 
@@ -17,12 +17,11 @@ export default async function PublicCampaignListPage() {
 
   return (
     <main className="public-page">
-      <PublicPageHeader />
       <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
         <header id="thien-phap" className="flex flex-wrap items-end justify-between gap-3 pb-5 pt-6 sm:pb-6 sm:pt-8">
           <div>
             <p className="public-eyebrow">KẾT NỐI THIỆN TÂM</p>
-            <h1 className="mt-2 font-serif text-2xl leading-tight text-emerald-950 sm:text-3xl">Các thiện pháp đang thực hiện</h1>
+            <h1 className="mt-2 font-serif text-xl leading-snug text-emerald-950 sm:text-3xl">Các thiện pháp đang thực hiện</h1>
           </div>
           <span className="shrink-0 rounded-full border border-emerald-900/10 bg-white px-3 py-1.5 text-xs text-stone-600">{campaigns.length} thiện pháp</span>
         </header>
@@ -38,13 +37,13 @@ export default async function PublicCampaignListPage() {
                   <HeartHandshake className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="break-words text-base font-semibold leading-6 sm:text-lg sm:leading-7 text-zinc-950">{campaign.name}</h2>
+                  <h2 className="break-words text-sm font-semibold leading-6 sm:text-lg sm:leading-7 text-zinc-950">{campaign.name}</h2>
                   <p className="mt-1 break-all font-mono text-xs text-zinc-400">{campaign.code}</p>
                 </div>
               </div>
 
               {campaign.description ? (
-                <p className="mt-4 flex-1 whitespace-pre-wrap break-words text-sm leading-6 text-stone-600">
+                <p className="mt-4 flex-1 whitespace-pre-wrap break-words text-[13px] leading-6 text-stone-600">
                   {campaign.description}
                 </p>
               ) : (

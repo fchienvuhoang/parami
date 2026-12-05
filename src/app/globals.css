@@ -279,16 +279,6 @@ input[type="radio"]:disabled,
   outline: 3px solid #b28b46;
   outline-offset: 4px;
 }
-.public-nav {
-  max-width: 72rem;
-  margin: auto;
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid #e4e5dc;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
 .public-eyebrow {
   display: flex;
   align-items: center;
@@ -326,12 +316,22 @@ input[type="radio"]:disabled,
 .public-page .responsive-table :is(th, td) { padding: 1rem 0.75rem; }
 .public-transaction-card { box-shadow: 0 2px 8px #163d2805; }
 @media (max-width: 639px) {
-  .public-nav { padding: 0.875rem 1rem; gap: 0.5rem; }
-  .public-nav > a:first-child > span > span:last-child { font-size: 8px; letter-spacing: 0.12em; }
   .public-eyebrow { font-size: 9px; letter-spacing: 0.12em; }
   .public-footer { margin-top: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .public-campaign-card { transition: none; }
   .public-campaign-card:hover { transform: none; }
+}
+
+@media (max-width: 639px) {
+  .public-page { font-size: 0.8125rem; }
+  .public-page h2 { font-size: 0.875rem; line-height: 1.5; }
+  .public-detail-hero h1 { overflow-wrap: anywhere; }
+  .public-detail-hero p:not(.font-semibold) { font-size: 0.8125rem; line-height: 1.75; }
+  .public-transaction-card .text-sm { font-size: 0.8125rem; }
+  .public-transaction-card > p { line-height: 1.65; }
+  .public-campaign-card { padding: 1.125rem; }
+  .public-footer .font-serif { font-size: 1rem; }
+  .public-page input[type="search"] { font-size: 1rem; }
 }
