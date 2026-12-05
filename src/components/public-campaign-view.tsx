@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Eye, HeartHandshake, Loader2, Search, X } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Download, HeartHandshake, Loader2, Search, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PublicPageFooter } from "@/components/public-page-chrome";
@@ -25,16 +25,16 @@ const statusClassNames = {
 
 export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
   const [query, setQuery] = useState("");
+  const [transactionFilter, setTransactionFilter] = useState<"all" | "income" | "expense">("all");
   const [detailTransaction, setDetailTransaction] = useState<PublicCampaignTransaction | null>(null);
   const normalizedQuery = normalizeTransferText(query);
   const showMonthlyExpenses = MONTHLY_EXPENSE_CAMPAIGN_CODES.has(data.code);
 
   const filteredTransactions = useMemo(() => {
-    if (!normalizedQuery) {
-      return [...data.transactions].sort(compareTransactionNewestFirst);
-    }
-
     return data.transactions.filter((transaction) => {
+      if (transactionFilter === "income" && transaction.creditAmount <= 0) return false;
+      if (transactionFilter === "expense" && transaction.creditAmount > 0) return false;
+      if (!normalizedQuery) return true;
       const searchableText = [
         transaction.description,
         transaction.groupedContribution?.title,
@@ -43,7 +43,7 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
       ].filter(Boolean).join(" ");
       return normalizeTransferText(searchableText).includes(normalizedQuery);
     }).sort(compareTransactionNewestFirst);
-  }, [data.transactions, normalizedQuery]);
+  }, [data.transactions, normalizedQuery, transactionFilter]);
 
   return (
     <div className="public-page">
@@ -185,9 +185,9 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
                 <HeartHandshake className="h-5 w-5" />
               </span>
               <div>
-                <h2 className="text-base font-semibold tracking-tight text-emerald-950">Phương danh thí chủ</h2>
+                <h2 className="text-base font-semibold tracking-tight text-emerald-950">Giao dịch thu chi</h2>
                 <p className="mt-0.5 text-xs text-stone-500">
-                  {filteredTransactions.length.toLocaleString("vi-VN")} / {data.transactions.length.toLocaleString("vi-VN")} khoản hùn phước công khai
+                  {filteredTransactions.length.toLocaleString("vi-VN")} / {data.transactions.length.toLocaleString("vi-VN")} giao dịch công khai
                 </p>
               </div>
             </div>
@@ -204,50 +204,17 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
             </div>
           </div>
 
-          <div className="mt-4 space-y-2 lg:hidden">
-            {filteredTransactions.map((transaction, index) => (
-              <PublicTransactionCard
-                key={transaction.id}
-                transaction={transaction}
-                index={index + 1}
-                onViewDetail={() => setDetailTransaction(transaction)}
-              />
+          <div aria-label="Lọc giao dịch" className="mt-4 flex gap-2 overflow-x-auto border-t border-stone-100 py-3">
+            {([{ value: "all", label: "Tất cả" }, { value: "income", label: "Hùn phước" }, { value: "expense", label: "Cúng dường" }] as const).map((filter) => (
+              <button key={filter.value} type="button" aria-pressed={transactionFilter === filter.value} onClick={() => setTransactionFilter(filter.value)} className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition ${transactionFilter === filter.value ? "bg-emerald-950 text-white" : "text-stone-500 hover:bg-stone-50"}`}>{filter.label}</button>
             ))}
-            {filteredTransactions.length === 0 ? <EmptyState /> : null}
           </div>
-
-          <div className="mt-4 hidden overflow-hidden rounded-xl border border-emerald-200 shadow-sm shadow-emerald-950/5 lg:block">
-            <div className="min-w-0">
-              <table className="responsive-table w-full text-left text-sm">
-                <thead className="sticky top-0 z-10 bg-gradient-to-r from-emerald-100 via-emerald-50 to-amber-50 text-[11px] uppercase tracking-[0.1em] text-emerald-900 shadow-sm">
-                  <tr>
-                    <th className="w-16 px-3 py-3 text-center font-semibold">STT</th>
-                    <th className="w-32 px-3 py-3 font-semibold">Ngày</th>
-                    <th className="px-3 py-3 font-semibold">Phương danh thí chủ</th>
-                    <th className="w-40 px-3 py-3 font-semibold">Loại</th>
-                    <th className="w-40 px-3 py-3 text-right font-semibold">Tịnh tài</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-emerald-100/70 bg-white">
-                  {filteredTransactions.map((transaction, index) => (
-                    <PublicTransactionRow
-                      key={transaction.id}
-                      transaction={transaction}
-                      index={index + 1}
-                      onViewDetail={() => setDetailTransaction(transaction)}
-                    />
-                  ))}
-                  {filteredTransactions.length === 0 ? (
-                    <tr>
-                      <td colSpan={5}>
-                        <EmptyState />
-                      </td>
-                    </tr>
-                  ) : null}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <ul aria-label="Danh sách giao dịch công khai" className="divide-y divide-stone-200">
+            {filteredTransactions.map((transaction) => (
+              <PublicTransactionCard key={transaction.id} transaction={transaction} onViewDetail={() => setDetailTransaction(transaction)} />
+            ))}
+          </ul>
+          {filteredTransactions.length === 0 ? <EmptyState /> : null}
         </section>
       </main>
       <PublicPageFooter />
@@ -262,166 +229,32 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
   );
 }
 
-function PublicTransactionCard({
-  transaction,
-  index,
-  onViewDetail,
-}: {
+function PublicTransactionCard({ transaction, onViewDetail }: {
   transaction: PublicCampaignTransaction;
-  index: number;
   onViewDetail: () => void;
 }) {
   const meta = transactionMeta(transaction);
-
+  const isIncome = transaction.creditAmount > 0;
+  const DirectionIcon = isIncome ? ArrowDownLeft : ArrowUpRight;
   return (
-    <article className="public-transaction-card overflow-hidden rounded-xl border border-emerald-200 bg-white shadow-sm shadow-emerald-950/5">
-      <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-emerald-50 via-white to-amber-50/70 px-3 py-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-white text-xs font-semibold tabular-nums text-emerald-700 shadow-sm">
-            {index}
+    <li>
+      <button type="button" onClick={onViewDetail} aria-label={`Xem chi tiết giao dịch ${transaction.transactionCode}`} className="flex w-full items-start gap-3 rounded-lg py-3 text-left transition hover:bg-stone-50 sm:gap-4 sm:py-4">
+        <span aria-hidden="true" className={`mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full sm:h-9 sm:w-9 ${isIncome ? "bg-emerald-50 text-emerald-700" : "bg-stone-100 text-stone-600"}`}><DirectionIcon className="h-4 w-4" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <span className="text-[11px] tabular-nums text-stone-500 sm:text-xs">{transactionDateTime(transaction.transactionDate)}</span>
+            <span className={`ml-auto text-sm font-semibold tabular-nums sm:text-base ${isIncome ? "text-emerald-700" : "text-stone-700"}`}>{isIncome ? "+" : "−"}{money(meta.amount)}</span>
           </span>
-          <div className="min-w-0">
-            <div className="text-xs font-medium tabular-nums text-stone-500">{transactionDateTime(transaction.transactionDate)}</div>
-            <div className={`mt-1 inline-flex rounded-full border px-2 py-0.5 text-[11px] font-medium ${meta.className}`}>
-              {meta.label}
-            </div>
-          </div>
-        </div>
-        <div className={`whitespace-nowrap rounded-full bg-white px-3 py-1.5 text-right text-sm font-bold tabular-nums shadow-sm ring-1 ring-inset ring-emerald-100 ${meta.amountClassName}`}>
-          {money(meta.amount)}
-        </div>
-      </div>
-      <p className="whitespace-pre-wrap break-words border-t border-emerald-100 px-3 py-3 text-sm font-semibold leading-6 text-zinc-900">
-        {redactPhoneNumbers(transaction.description)}
-      </p>
-      {transaction.groupedContribution ? (
-        <div className="px-3 pb-1">
-          <GroupedContributionInline transaction={transaction} />
-        </div>
-      ) : null}
-      <div className="px-3 pb-3">
-        <TransactionDetailButton transaction={transaction} onClick={onViewDetail} />
-      </div>
-    </article>
-  );
-}
-
-function PublicTransactionRow({
-  transaction,
-  index,
-  onViewDetail,
-}: {
-  transaction: PublicCampaignTransaction;
-  index: number;
-  onViewDetail: () => void;
-}) {
-  const meta = transactionMeta(transaction);
-
-  return (
-    <tr className="odd:bg-white even:bg-emerald-50/25 transition-colors hover:bg-amber-50/60">
-      <td data-label="STT" className="px-3 py-3 text-center align-top">
-        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-emerald-200 bg-white text-xs font-semibold tabular-nums text-emerald-700 shadow-sm">
-          {index}
+          <span className="mt-1 block line-clamp-2 break-words text-[13px] font-medium leading-5 text-stone-800 sm:text-sm">{redactPhoneNumbers(transaction.description)}</span>
+          <span className={`mt-2 inline-flex rounded px-2 py-0.5 text-[10px] font-medium sm:text-[11px] ${isIncome ? "bg-emerald-50 text-emerald-700" : "bg-stone-100 text-stone-600"}`}>{meta.label}{transaction.groupedContribution ? ` · ${transaction.groupedContribution.entries.length.toLocaleString("vi-VN")} phương danh` : ""}</span>
         </span>
-      </td>
-      <td data-label="Ngày" className="whitespace-nowrap px-3 py-3 align-top text-xs tabular-nums text-stone-500">{transactionDateTime(transaction.transactionDate)}</td>
-      <td data-label="Phương danh thí chủ" className="min-w-0 px-3 py-3 align-top">
-        <div className="whitespace-pre-wrap break-words font-semibold leading-6 text-zinc-900">
-          {redactPhoneNumbers(transaction.description)}
-        </div>
-        <GroupedContributionInline transaction={transaction} />
-        <TransactionDetailButton transaction={transaction} onClick={onViewDetail} />
-      </td>
-      <td data-label="Loại" className="whitespace-nowrap px-3 py-3 align-top">
-        <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${meta.className}`}>
-          {meta.label}
-        </span>
-      </td>
-      <td data-label="Tịnh tài" className="whitespace-nowrap px-3 py-3 text-right align-top">
-        <span className={`inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-sm font-bold tabular-nums ring-1 ring-inset ring-emerald-100 ${meta.amountClassName}`}>
-          {money(meta.amount)}
-        </span>
-      </td>
-    </tr>
+      </button>
+    </li>
   );
 }
 
 function EmptyState() {
   return <div className="px-3 py-10 text-center text-sm text-zinc-500">Không có giao dịch phù hợp.</div>;
-}
-
-function GroupedContributionInline({ transaction }: { transaction: PublicCampaignTransaction }) {
-  const batch = transaction.groupedContribution;
-  if (!batch) return null;
-  const total = batch.entries.reduce((sum, entry) => sum + entry.amount, 0);
-
-  return (
-    <section className="mt-3 overflow-hidden rounded-xl border border-emerald-200 bg-white shadow-sm shadow-emerald-950/5">
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-emerald-50 via-amber-50/60 to-rose-50 px-3 py-3">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white shadow-sm ring-2 ring-white/80">
-            <HeartHandshake className="h-4 w-4" />
-          </span>
-          <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-emerald-950">{batch.title}</h3>
-            <p className="mt-0.5 text-[11px] text-emerald-700">
-              {batch.entries.length.toLocaleString("vi-VN")} phương danh · Danh sách hùn gộp
-            </p>
-          </div>
-        </div>
-        <div className="rounded-lg border border-white/80 bg-white/80 px-2.5 py-1.5 text-right shadow-sm">
-          <div className="text-[9px] font-semibold uppercase tracking-wider text-stone-500">Tổng tịnh tài</div>
-          <div className="mt-0.5 whitespace-nowrap text-xs font-bold tabular-nums text-emerald-800 sm:text-sm">{money(total)}</div>
-        </div>
-      </div>
-
-      {batch.note ? (
-        <p className="border-t border-amber-100 bg-amber-50/40 px-3 py-2 text-xs leading-5 text-stone-600">
-          {redactPhoneNumbers(batch.note)}
-        </p>
-      ) : null}
-
-      <div className="divide-y divide-emerald-100/70 border-t border-emerald-100">
-        {batch.entries.map((entry, index) => (
-          <div key={entry.id} className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-start gap-2 px-3 py-2.5 odd:bg-white even:bg-emerald-50/25">
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-emerald-200 bg-white text-[11px] font-semibold tabular-nums text-emerald-700 shadow-sm">
-              {index + 1}
-            </span>
-            <div className="min-w-0">
-              <div className="break-words text-sm font-semibold leading-5 text-zinc-900">{redactPhoneNumbers(entry.donorName)}</div>
-              {entry.note ? <div className="mt-1 text-xs leading-5 text-stone-500">{redactPhoneNumbers(entry.note)}</div> : null}
-            </div>
-            <span className="whitespace-nowrap rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold tabular-nums text-emerald-800 ring-1 ring-inset ring-emerald-100">
-              {money(entry.amount)}
-            </span>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function TransactionDetailButton({
-  transaction,
-  onClick,
-}: {
-  transaction: PublicCampaignTransaction;
-  onClick: () => void;
-}) {
-  const batch = transaction.groupedContribution;
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="mt-3 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-gradient-to-r from-emerald-50 to-amber-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 shadow-sm transition hover:border-emerald-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-emerald-200"
-    >
-      <Eye className="h-3.5 w-3.5" />
-      {batch
-        ? `Xem chi tiết · ${batch.entries.length.toLocaleString("vi-VN")} người`
-        : "Xem chi tiết"}
-    </button>
-  );
 }
 
 function PublicTransactionDetailModal({
