@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, HeartHandshake, Sparkles } from "lucide-react";
+import { ArrowRight, HeartHandshake } from "lucide-react";
 import { PublicPageHeader, PublicPageFooter } from "@/components/public-page-chrome";
 import { connection } from "next/server";
 import { getCachedPublicCampaignList } from "@/lib/public-campaign";
@@ -19,19 +19,13 @@ export default async function PublicCampaignListPage() {
     <main className="public-page">
       <PublicPageHeader />
       <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
-        <header className="public-list-hero">
-          <div className="relative z-10 max-w-2xl">
-            <p className="public-eyebrow"><Sparkles aria-hidden="true" className="h-3.5 w-3.5" /> DĀNA PĀRAMĪ · BỐ THÍ BA LA MẬT</p>
-            <h1 className="mt-6 font-serif text-4xl leading-[1.15] tracking-tight text-emerald-950 sm:text-6xl">Cùng gieo duyên lành,<br /><span className="text-emerald-700">lan tỏa phước báu.</span></h1>
-            <p className="mt-6 max-w-lg text-sm leading-7 text-stone-600 sm:text-base">Kính mời quý thí chủ đồng hành cùng Pāramī Group trong các thiện pháp và theo dõi danh sách hùn phước công khai.</p>
-            <a href="#thien-phap" className="mt-7 inline-flex items-center gap-3 rounded-full bg-emerald-900 px-6 py-3.5 text-sm font-medium text-white transition hover:bg-emerald-800">Khám phá các thiện pháp<ArrowRight aria-hidden="true" className="h-4 w-4" /></a>
+        <header id="thien-phap" className="flex flex-wrap items-end justify-between gap-3 pb-5 pt-6 sm:pb-6 sm:pt-8">
+          <div>
+            <p className="public-eyebrow">KẾT NỐI THIỆN TÂM</p>
+            <h1 className="mt-2 font-serif text-2xl leading-tight text-emerald-950 sm:text-3xl">Các thiện pháp đang thực hiện</h1>
           </div>
-          <div aria-hidden="true" className="public-hero-art"><HeartHandshake strokeWidth={0.7} /></div>
+          <span className="shrink-0 rounded-full border border-emerald-900/10 bg-white px-3 py-1.5 text-xs text-stone-600">{campaigns.length} thiện pháp</span>
         </header>
-        <div id="thien-phap" className="mb-6 mt-12 flex scroll-mt-6 flex-wrap items-end justify-between gap-3">
-          <div><p className="public-eyebrow">KẾT NỐI THIỆN TÂM</p><h2 className="mt-2 font-serif text-3xl text-emerald-950">Các thiện pháp đang thực hiện</h2></div>
-          <span className="rounded-full border border-emerald-900/10 bg-white px-3 py-1.5 text-xs text-stone-600">{campaigns.length} thiện pháp</span>
-        </div>
         <section aria-label="Danh sách thiện pháp" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {campaigns.map((campaign, index) => (
             <article
@@ -44,7 +38,7 @@ export default async function PublicCampaignListPage() {
                   <HeartHandshake className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <h3 className="break-words text-lg font-semibold leading-7 text-zinc-950">{campaign.name}</h3>
+                  <h2 className="break-words text-base font-semibold leading-6 sm:text-lg sm:leading-7 text-zinc-950">{campaign.name}</h2>
                   <p className="mt-1 break-all font-mono text-xs text-zinc-400">{campaign.code}</p>
                 </div>
               </div>

@@ -77,7 +77,7 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
               </span>
               <div className="min-w-0 rounded-2xl border border-white/[0.65] bg-white/[0.55] p-4 shadow-lg shadow-rose-950/5 backdrop-blur-[1.5px] lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-700">DĀNA PĀRAMĪ</p>
-                <h1 className="mt-2 max-w-2xl font-serif text-4xl font-medium leading-tight tracking-[-0.03em] text-emerald-950 drop-shadow-[0_1px_0_rgba(255,255,255,0.9)] lg:text-5xl lg:font-medium lg:drop-shadow-none">
+                <h1 className="mt-2 max-w-2xl font-serif text-2xl font-medium leading-tight sm:text-4xl tracking-[-0.03em] text-emerald-950 drop-shadow-[0_1px_0_rgba(255,255,255,0.9)] lg:text-5xl lg:font-medium lg:drop-shadow-none">
                   {data.name}
                 </h1>
                 {data.description ? (
