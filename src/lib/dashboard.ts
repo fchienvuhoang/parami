@@ -160,7 +160,7 @@ async function loadDashboardState(workspace: BankWorkspace): Promise<DashboardSt
             },
           },
         },
-        orderBy: [{ status: "asc" }, { createdAt: "asc" }],
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       }),
       prisma.bankTransaction.groupBy({
         by: ["campaignId"],
