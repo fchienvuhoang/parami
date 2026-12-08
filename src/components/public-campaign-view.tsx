@@ -3,7 +3,7 @@
 import { ArrowDownLeft, ArrowUpRight, Download, HeartHandshake, Loader2, Search, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PublicPageFooter } from "@/components/public-page-chrome";
+import { PublicDanaQuote, PublicPageFooter } from "@/components/public-page-chrome";
 import { downloadElementAsPng } from "@/lib/download-image";
 import type { PublicCampaignData, PublicCampaignTransaction } from "@/lib/public-campaign";
 import { redactPhoneNumbers } from "@/lib/privacy";
@@ -47,6 +47,7 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
 
   return (
     <div className="public-page">
+      <PublicDanaQuote />
       <header className="public-detail-hero relative overflow-hidden border-y border-emerald-900/10">
         <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-5">
           <div className="flex items-start gap-3">
