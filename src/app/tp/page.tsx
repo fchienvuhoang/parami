@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowRight, HeartHandshake } from "lucide-react";
-import { PublicDanaQuote, PublicPageFooter } from "@/components/public-page-chrome";
+import { PublicPageFooter } from "@/components/public-page-chrome";
 import { connection } from "next/server";
 import { getCachedPublicCampaignList } from "@/lib/public-campaign";
 
@@ -18,7 +18,6 @@ export default async function PublicCampaignListPage() {
   return (
     <main className="public-page">
       <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
-        <PublicDanaQuote />
         <header id="thien-phap" className="flex flex-wrap items-end justify-between gap-3 pb-5 pt-6 sm:pb-6 sm:pt-8">
           <div>
             <p className="public-eyebrow">KẾT NỐI THIỆN TÂM</p>

@@ -1,10 +1,10 @@
 "use client";
 
 import { useModalEscape } from "./use-modal-escape";
-import { ArrowDownLeft, ArrowUpRight, HeartHandshake, Search, X } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Copy, HeartHandshake, Search, X } from "lucide-react";
 import Image from "next/image";
 import { useMemo, useRef, useState } from "react";
-import { PublicDanaQuote, PublicPageFooter } from "@/components/public-page-chrome";
+import { PublicPageFooter } from "@/components/public-page-chrome";
 import { TransactionImageActions } from "@/components/transaction-image-actions";
 import type { PublicCampaignData, PublicCampaignTransaction } from "@/lib/public-campaign";
 import { redactPhoneNumbers } from "@/lib/privacy";
@@ -49,7 +49,6 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
 
   return (
     <div className="public-page">
-      <PublicDanaQuote />
       <header className="public-detail-hero relative overflow-hidden border-y border-emerald-900/10">
         <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-5">
           <div className="flex items-start gap-3">
@@ -89,7 +88,7 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto max-w-6xl space-y-4 px-4 py-4 sm:px-6">
         {data.status === "ACTIVE" && (
           <DonationGuide key={data.code} code={data.code.toUpperCase()} />
         )}
@@ -456,57 +455,36 @@ function transactionDateTime(value: string) {
 function DonationGuide({ code }: { code: string }) {
   const qr = process.env.NEXT_PUBLIC_DONATION_QR;
   const account = "988236750";
-  const [name, setName] = useState("");
   const [feedback, setFeedback] = useState("");
-  const content = name.trim() ? `${name.trim()} ${code}` : `TÊN + ${code}`;
 
-  async function copy(value: string, message: string) {
+  async function copyAccount() {
     try {
-      await navigator.clipboard.writeText(value);
-      setFeedback(message);
+      await navigator.clipboard.writeText(account);
+      setFeedback("Đã sao chép STK");
     } catch {
-      setFeedback("Vui lòng chọn và sao chép thủ công.");
+      setFeedback("Vui lòng chọn số tài khoản để sao chép thủ công.");
     }
   }
 
-  const buttonClass = "rounded-lg bg-emerald-800 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-900 disabled:opacity-50";
   return (
-    <section className="rounded-2xl border border-emerald-900/10 bg-white p-4 text-sm text-stone-800 shadow-sm sm:p-6">
-      <h2 className="text-lg font-semibold text-emerald-950">Hướng dẫn hùn phước</h2>
-      <div className={`mt-4 grid items-center gap-5 md:grid-cols-2 ${qr ? "lg:grid-cols-[14rem_1fr_1fr]" : ""}`}>
-        {qr && (
-          <a href={qr} target="_blank" rel="noopener noreferrer" className="mx-auto md:col-span-2 lg:col-span-1" aria-label="Mở mã QR VIB kích thước đầy đủ">
-            <Image src={qr} unoptimized width={224} height={224} alt={`Mã QR VIB nhận hùn phước vào tài khoản ${account}`} className="h-auto w-56 max-w-full" />
-          </a>
-        )}
-        <dl className="space-y-3">
-          <div>
-            <dt className="text-stone-600">Ngân hàng</dt>
-            <dd><strong>VIB</strong> – Ngân hàng Thương mại Cổ phần Quốc tế Việt Nam</dd>
-          </div>
-          <div>
-            <dt className="text-stone-600">Số tài khoản</dt>
-            <dd className="mt-1 flex flex-wrap items-center gap-3">
-              <strong className="select-all text-xl tracking-wide text-emerald-900">{account}</strong>
-              <button type="button" className={buttonClass} onClick={() => copy(account, "Đã sao chép số tài khoản.")}>Sao chép STK</button>
-            </dd>
-          </div>
-          <div><dt className="text-stone-600">Chủ tài khoản</dt><dd className="font-semibold">Vu Hoang Chien</dd></div>
-        </dl>
-        <div className="min-w-0 rounded-xl bg-emerald-50 p-4">
-          <h3 className="font-semibold text-emerald-950">Nội dung chuyển khoản</h3>
-          <p className="my-2 select-all break-words text-lg font-semibold text-emerald-900">{content}</p>
-          <label className="block">
-            Nhập tên thí chủ để tạo nội dung chuyển khoản
-            <input className="my-2 w-full rounded-lg border border-emerald-900/20 bg-white px-3 py-2 text-base" placeholder="Ví dụ Nguyễn Văn An" value={name} onChange={(event) => {
-              setName(event.target.value);
-              setFeedback("");
-            }} />
-          </label>
-          <button type="button" className={buttonClass} disabled={!name.trim()} onClick={() => copy(content, "Đã sao chép nội dung chuyển khoản.")}>Sao chép nội dung</button>
+    <section className="flex items-center gap-3 rounded-xl border border-emerald-900/10 bg-white px-3 py-2 text-sm leading-6 text-stone-700 sm:gap-5 sm:px-4">
+      <div className="min-w-0 flex-1">
+        <h2 className="font-semibold text-emerald-950">Hướng dẫn hùn phước</h2>
+        <div className="flex flex-wrap items-center gap-x-3">
+          <button type="button" onClick={copyAccount} aria-label={`Sao chép số tài khoản VIB ${account}`} title="Sao chép STK" className="inline-flex items-center gap-2 font-semibold text-emerald-800 hover:underline">
+            VIB · <span className="select-all tabular-nums">{account}</span>
+            <Copy aria-hidden="true" className="size-4" />
+          </button>
+          <span>Vu Hoang Chien</span>
         </div>
+        <p className="break-words">Nội dung CK <strong className="text-emerald-900">Họ tên + {code}</strong></p>
+        <p role="status" className="text-xs text-emerald-800 empty:hidden">{feedback}</p>
       </div>
-      <p role="status" className="mt-2 text-emerald-900 empty:hidden">{feedback}</p>
+      {qr && (
+        <a href={qr} target="_blank" rel="noopener noreferrer" className="shrink-0" aria-label="Mở mã QR VIB kích thước đầy đủ">
+          <Image src={qr} unoptimized width={96} height={96} alt={`QR VIB ${account}`} className="h-24 w-24 object-contain" />
+        </a>
+      )}
     </section>
   );
 }

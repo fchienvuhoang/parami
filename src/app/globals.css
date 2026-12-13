@@ -307,9 +307,9 @@ input[type="radio"]:disabled,
   background: radial-gradient(ellipse at 90% 10%, #dce8d788, transparent 55%), linear-gradient(120deg, #f5f2e7, #edf2e7);
 }
 .public-footer {
-  margin: 2rem auto 0;
+  margin: 1rem auto 0;
   max-width: 69rem;
-  padding: 2.5rem 1rem;
+  padding: 1rem;
   border-top: 1px solid #e4e5dc;
   text-align: center;
 }
