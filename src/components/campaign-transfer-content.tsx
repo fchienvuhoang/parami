@@ -4,7 +4,7 @@ import { useState } from "react";
 import { CheckCircle2, Copy } from "lucide-react";
 import { campaignTransferContent } from "@/lib/campaign-transfer";
 
-export function CampaignTransferContent({ name, code }: { name: string; code: string }) {
+export function CampaignTransferContent({ name, code, title = "Nội dung chuyển khoản" }: { name: string; code: string; title?: string }) {
   const content = campaignTransferContent(name, code);
   const [copiedContent, setCopiedContent] = useState("");
   const [error, setError] = useState(false);
@@ -24,7 +24,7 @@ export function CampaignTransferContent({ name, code }: { name: string; code: st
   return (
     <section className="rounded-md border border-amber-200 bg-amber-50/80 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-sm font-semibold text-zinc-950">Nội dung chuyển khoản</h3>
+        <h3 className="text-sm font-semibold text-zinc-950">{title}</h3>
         <button type="button" onClick={copyContent} className="inline-flex items-center gap-2 rounded-md bg-amber-700 px-3 py-2 text-sm font-medium text-white hover:bg-amber-800">
           {copied ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
           {copied ? "Đã sao chép" : "Sao chép nội dung"}

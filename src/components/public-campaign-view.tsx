@@ -4,6 +4,7 @@ import { useModalEscape } from "./use-modal-escape";
 import { ArrowDownLeft, ArrowUpRight, HeartHandshake, Search, X } from "lucide-react";
 import Image from "next/image";
 import { useMemo, useRef, useState } from "react";
+import { CampaignTransferContent } from "@/components/campaign-transfer-content";
 import { PublicDanaQuote, PublicPageFooter } from "@/components/public-page-chrome";
 import { TransactionImageActions } from "@/components/transaction-image-actions";
 import type { PublicCampaignData, PublicCampaignTransaction } from "@/lib/public-campaign";
@@ -90,6 +91,15 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+        {data.status === "ACTIVE" && (
+          <CampaignTransferContent
+            key={data.code}
+            name={data.name}
+            code={data.code}
+            title="Nội dung chuyển khoản hùn phước"
+          />
+        )}
+
         {data.transfers.length > 0 ? (
           <section className="rounded-md border border-amber-200 bg-amber-50 p-3 shadow-sm sm:p-4">
             <h2 className="text-base font-semibold text-amber-950">Điều chuyển nội bộ</h2>
