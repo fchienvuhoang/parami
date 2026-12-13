@@ -10,7 +10,6 @@ import {
   ChevronRight,
   Clock3,
   Copy,
-  Download,
   ExternalLink,
   FileSpreadsheet,
   LogOut,
@@ -37,7 +36,7 @@ import type {
   DashboardState,
   TransactionSummary,
 } from "@/lib/dashboard";
-import { downloadElementAsPng } from "@/lib/download-image";
+import { TransactionImageActions } from "@/components/transaction-image-actions";
 import { CampaignTransferContent } from "@/components/campaign-transfer-content";
 import { normalizeTransferText, splitKeywords } from "@/lib/text";
 
@@ -1614,7 +1613,6 @@ function TransactionDetailModal({
   const isCredit = transaction.creditAmount > 0;
   const amount = isCredit ? transaction.creditAmount : transaction.debitAmount;
   const modalRef = useRef<HTMLElement>(null);
-  const [isDownloading, setIsDownloading] = useState(false);
   const campaignLabel = transaction.allocations.length > 0
     ? transaction.allocations.map((allocation) => allocation.campaign.code).join(", ")
     : transaction.campaign?.code ?? "Chưa phân loại";
@@ -1627,18 +1625,6 @@ function TransactionDetailModal({
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [onClose]);
-
-  async function downloadImage() {
-    if (!modalRef.current || isDownloading) return;
-    setIsDownloading(true);
-    try {
-      await downloadElementAsPng(modalRef.current, `giao-dich-${transaction.transactionCode}`);
-    } catch {
-      window.alert("Không thể tạo ảnh giao dịch. Vui lòng thử lại.");
-    } finally {
-      setIsDownloading(false);
-    }
-  }
 
   return (
     <div
@@ -1706,17 +1692,7 @@ function TransactionDetailModal({
           <p className="mt-5 border-t border-dashed border-zinc-200 pt-4 text-center text-[11px] text-zinc-400">
             Ảnh đối soát giao dịch • Parami
           </p>
-          <div data-export-exclude="true" className="mt-4 flex justify-center">
-            <button
-              type="button"
-              onClick={downloadImage}
-              disabled={isDownloading}
-              className="inline-flex items-center gap-2 rounded-full bg-amber-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-amber-950 disabled:opacity-60"
-            >
-              {isDownloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-              {isDownloading ? "Đang tạo ảnh..." : "Tải ảnh"}
-            </button>
-          </div>
+          <TransactionImageActions modalRef={modalRef} transactionCode={transaction.transactionCode} />
         </div>
       </section>
     </div>

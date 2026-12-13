@@ -1,14 +1,31 @@
-import { toPng } from "html-to-image";
+import { toBlob, toPng } from "html-to-image";
 
-export async function downloadElementAsPng(element: HTMLElement, fileName: string) {
-  await document.fonts.ready;
-  const dataUrl = await toPng(element, {
+function pngOptions() {
+  return {
     cacheBust: true,
     pixelRatio: Math.max(2, Math.min(window.devicePixelRatio, 3)),
     backgroundColor: "#fff7dc",
-    filter: (node) =>
+    filter: (node: HTMLElement) =>
       !(node instanceof HTMLElement && node.dataset.exportExclude === "true"),
-  });
+  };
+}
+
+async function createPngBlob(element: HTMLElement) {
+  await document.fonts.ready;
+  const blob = await toBlob(element, pngOptions());
+  if (!blob) throw new Error("Không thể tạo ảnh PNG.");
+  return blob;
+}
+
+export function copyElementAsPng(element: HTMLElement) {
+  // Safari requires the clipboard write to start during the click event.
+  const item = new ClipboardItem({ "image/png": createPngBlob(element) });
+  return navigator.clipboard.write([item]);
+}
+
+export async function downloadElementAsPng(element: HTMLElement, fileName: string) {
+  await document.fonts.ready;
+  const dataUrl = await toPng(element, pngOptions());
   const link = document.createElement("a");
   link.download = `${safeFileName(fileName)}.png`;
   link.href = dataUrl;

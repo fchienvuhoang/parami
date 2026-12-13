@@ -1,10 +1,10 @@
 "use client";
 
-import { ArrowDownLeft, ArrowUpRight, Download, HeartHandshake, Loader2, Search, X } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, HeartHandshake, Search, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PublicDanaQuote, PublicPageFooter } from "@/components/public-page-chrome";
-import { downloadElementAsPng } from "@/lib/download-image";
+import { TransactionImageActions } from "@/components/transaction-image-actions";
 import type { PublicCampaignData, PublicCampaignTransaction } from "@/lib/public-campaign";
 import { redactPhoneNumbers } from "@/lib/privacy";
 import { normalizeTransferText } from "@/lib/text";
@@ -270,7 +270,6 @@ function PublicTransactionDetailModal({
   const batch = transaction.groupedContribution;
   const meta = transactionMeta(transaction);
   const modalRef = useRef<HTMLElement>(null);
-  const [isDownloading, setIsDownloading] = useState(false);
 
   useEffect(() => {
     function closeOnEscape(event: KeyboardEvent) {
@@ -279,18 +278,6 @@ function PublicTransactionDetailModal({
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [onClose]);
-
-  async function downloadImage() {
-    if (!modalRef.current || isDownloading) return;
-    setIsDownloading(true);
-    try {
-      await downloadElementAsPng(modalRef.current, `giao-dich-${transaction.transactionCode}`);
-    } catch {
-      window.alert("Không thể tạo ảnh giao dịch. Vui lòng thử lại.");
-    } finally {
-      setIsDownloading(false);
-    }
-  }
 
   return (
     <div
@@ -367,17 +354,7 @@ function PublicTransactionDetailModal({
           <p className="mt-5 border-t border-dashed border-zinc-200 pt-4 text-center text-[11px] text-zinc-400">
             Ảnh đối soát giao dịch • Parami
           </p>
-          <div data-export-exclude="true" className="mt-4 flex justify-center">
-            <button
-              type="button"
-              onClick={downloadImage}
-              disabled={isDownloading}
-              className="inline-flex items-center gap-2 rounded-full bg-amber-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-amber-950 disabled:opacity-60"
-            >
-              {isDownloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-              {isDownloading ? "Đang tạo ảnh..." : "Tải ảnh"}
-            </button>
-          </div>
+          <TransactionImageActions modalRef={modalRef} transactionCode={transaction.transactionCode} />
         </div>
       </section>
     </div>
