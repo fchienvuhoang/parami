@@ -922,6 +922,21 @@ function matchesCampaign(campaign: CampaignSummary, query: string) {
   return normalizeTransferText(`${campaign.code} ${campaign.name}`).includes(query);
 }
 
+function CampaignChoice({ campaign }: { campaign: CampaignSummary }) {
+  const { code, name, status } = campaign;
+  return (
+    <span className="min-w-0">
+      <span className="flex flex-wrap items-center gap-2">
+        <strong className="text-indigo-700">{code}</strong>
+        <span className={`inline-block rounded-md border px-2 py-0.5 text-xs font-medium ${statusClassNames[status]}`}>
+          {status === "COMPLETED" ? "Đã kết thúc" : statusLabels[status]}
+        </span>
+      </span>
+      <span className="mt-1 block break-words text-zinc-700">{name}</span>
+    </span>
+  );
+}
+
 function CampaignPicker({
   campaigns, value, onChange, disabled, placeholder,
 }: {
@@ -957,7 +972,7 @@ function CampaignPicker({
         }}
         className="flex min-w-0 flex-1 basis-52 items-center justify-between gap-2 rounded-md border border-zinc-300 bg-white px-2 py-2 text-left text-sm hover:border-indigo-500 disabled:opacity-60"
       >
-        <span>{selected ? `${selected.code} — ${selected.name}` : placeholder}</span>
+        {selected ? <CampaignChoice campaign={selected} /> : placeholder}
         <Search aria-hidden className="h-4 w-4 shrink-0 text-zinc-500" />
       </button>
       <dialog
@@ -1002,7 +1017,7 @@ function CampaignPicker({
                 onClick={() => choose(campaign.id)}
                 className="block w-full rounded-md p-3 text-left hover:bg-indigo-50 aria-pressed:bg-indigo-100"
               >
-                <strong className="text-indigo-700">{campaign.code}</strong> — {campaign.name}
+                <CampaignChoice campaign={campaign} />
               </button>
             ))}
             {!results.length && <p className="p-3 text-zinc-500">Không tìm thấy thiện pháp.</p>}
@@ -1566,7 +1581,7 @@ function SplitTransactionModal({
           )}
           {campaigns.map((campaign) => (
             <label key={campaign.id} hidden={!matchesCampaign(campaign, search)} className="grid [&[hidden]]:hidden grid-cols-[1fr_12rem] items-center gap-3 rounded-md border border-zinc-200 p-3 text-sm">
-              <span><strong>{campaign.code}</strong><span className="ml-2 text-zinc-500">{campaign.name}</span></span>
+              <CampaignChoice campaign={campaign} />
               <input
                 name={`allocation-${campaign.id}`}
                 inputMode="numeric"
