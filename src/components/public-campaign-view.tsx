@@ -453,7 +453,7 @@ function transactionDateTime(value: string) {
 }
 
 function DonationGuide({ code }: { code: string }) {
-  const qr = process.env.NEXT_PUBLIC_DONATION_QR;
+  const qr = "/vib-qr.webp";
   const account = "988236750";
   const [feedback, setFeedback] = useState("");
 
@@ -480,11 +480,9 @@ function DonationGuide({ code }: { code: string }) {
         <p className="break-words">Nội dung CK <strong className="text-emerald-900">Họ tên + {code}</strong></p>
         <p role="status" className="text-xs text-emerald-800 empty:hidden">{feedback}</p>
       </div>
-      {qr && (
-        <a href={qr} target="_blank" rel="noopener noreferrer" className="shrink-0" aria-label="Mở mã QR VIB kích thước đầy đủ">
-          <Image src={qr} unoptimized width={96} height={96} alt={`QR VIB ${account}`} className="h-24 w-24 object-contain" />
-        </a>
-      )}
+      <a href={qr} target="_blank" rel="noopener noreferrer" className="shrink-0" aria-label="Mở mã QR VIB kích thước đầy đủ">
+        <Image src={qr} unoptimized width={80} height={112} alt={`QR VIB ${account}`} className="h-auto w-20 object-contain" />
+      </a>
     </section>
   );
 }

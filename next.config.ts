@@ -1,10 +1,6 @@
-import { existsSync } from "node:fs";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  env: {
-    NEXT_PUBLIC_DONATION_QR: existsSync("public/vib-qr.webp") ? "/vib-qr.webp" : "",
-  },
   async redirects() {
     return [{
       source: "/thien-phap/8monvatdung",
