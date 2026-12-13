@@ -1,8 +1,9 @@
 "use client";
 
+import { useModalEscape } from "./use-modal-escape";
 import { ArrowDownLeft, ArrowUpRight, HeartHandshake, Search, X } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { PublicDanaQuote, PublicPageFooter } from "@/components/public-page-chrome";
 import { TransactionImageActions } from "@/components/transaction-image-actions";
 import type { PublicCampaignData, PublicCampaignTransaction } from "@/lib/public-campaign";
@@ -277,13 +278,7 @@ function PublicTransactionDetailModal({
   const meta = transactionMeta(transaction);
   const modalRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [onClose]);
+  useModalEscape(onClose);
 
   return (
     <div

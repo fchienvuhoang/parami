@@ -1,5 +1,6 @@
 "use client";
 
+import { useModalEscape } from "./use-modal-escape";
 import { PUBLIC_ORIGIN } from "@/lib/public-url";
 import { groupCampaigns } from "@/lib/campaign-groups";
 
@@ -1564,6 +1565,8 @@ function SplitTransactionModal({
   onClose: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
+  useModalEscape(onClose);
+
   const total = Math.max(transaction.creditAmount, transaction.debitAmount);
   const [query, setQuery] = useState("");
   const search = normalizeTransferText(query);
@@ -1634,14 +1637,7 @@ function TransactionDetailModal({
     ? transaction.allocations.map((allocation) => allocation.campaign.code).join(", ")
     : transaction.campaign?.code ?? "Chưa phân loại";
 
-  useEffect(() => {
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [onClose]);
+  useModalEscape(onClose);
 
   return (
     <div
@@ -1772,6 +1768,8 @@ function GroupedContributionModal({
   onSave: (payload: { title: string; note: string; entries: ContributionInput[] }) => void;
   onDelete: () => void;
 }) {
+  useModalEscape(onClose);
+
   const existing = transaction.groupedContribution;
   const [title, setTitle] = useState(existing?.title ?? "Phương danh thí chủ hùn phước");
   const [note, setNote] = useState(existing?.note ?? "Danh sách nhập thủ công, đối chiếu với giao dịch ngân hàng nộp gộp.");
@@ -1928,6 +1926,8 @@ function OpeningBalanceModal({
   onClose: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
+  useModalEscape(onClose);
+
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/50 px-4 py-8">
       <div className="w-full max-w-2xl rounded-xl border border-indigo-100 bg-white shadow-2xl">
@@ -2010,6 +2010,8 @@ function CampaignModal({
   onUpdate: (event: FormEvent<HTMLFormElement>, campaignId: string) => void;
   onDelete: (campaign: CampaignSummary) => void;
 }) {
+  useModalEscape(onClose);
+
   const campaign = state.mode === "edit" ? state.campaign : null;
   const canDelete = campaign ? campaign.transactionCount === 0 : false;
   const [copyState, setCopyState] = useState<"idle" | "original-copied" | "localized-copied" | "error">("idle");
