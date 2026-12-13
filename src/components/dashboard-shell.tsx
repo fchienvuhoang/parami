@@ -1,5 +1,6 @@
 "use client";
 
+import { PUBLIC_ORIGIN } from "@/lib/public-url";
 import { groupCampaigns } from "@/lib/campaign-groups";
 
 import {
@@ -2014,10 +2015,10 @@ function CampaignModal({
   const [copyState, setCopyState] = useState<"idle" | "original-copied" | "localized-copied" | "error">("idle");
 
   const statementText = campaign
-    ? campaignStatementText(campaign, `https://parami-group.danasangha.org${publicCampaignPath(campaign.code)}`)
+    ? campaignStatementText(campaign, `${PUBLIC_ORIGIN}${publicCampaignPath(campaign.code)}`)
     : "";
   const localizedStatementText = campaign
-    ? campaignStatementText(campaign, `https://parami-group.danasangha.org${publicCampaignPath(campaign.code)}`, true)
+    ? campaignStatementText(campaign, `${PUBLIC_ORIGIN}${publicCampaignPath(campaign.code)}`, true)
     : "";
 
   async function copyStatement(text: string, copiedState: "original-copied" | "localized-copied") {

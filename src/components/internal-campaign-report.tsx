@@ -1,5 +1,6 @@
 "use client";
 
+import { PUBLIC_ORIGIN } from "@/lib/public-url";
 import { groupCampaigns } from "@/lib/campaign-groups";
 import { useState } from "react";
 import { Check, Copy, ExternalLink, Search } from "lucide-react";
@@ -77,7 +78,7 @@ function CampaignLink({ campaign, index }: { campaign: InternalCampaignSummary; 
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(new URL(path, window.location.origin).href);
+      await navigator.clipboard.writeText(new URL(path, PUBLIC_ORIGIN).href);
       setCopyState("copied");
     } catch {
       setCopyState("error");
