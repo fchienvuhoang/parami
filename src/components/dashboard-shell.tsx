@@ -346,7 +346,7 @@ function Dashboard({ data }: { data: DashboardData }) {
       return;
     }
     const confirmed = window.confirm(
-      `Gán thủ công ${selectedTransactionIds.length} giao dịch vào thiện pháp “${campaign.code}”?`,
+      `Gán thủ công ${selectedTransactionIds.length} giao dịch vào thiện pháp “${campaign.code} — ${campaign.name}”?`,
     );
     if (!confirmed) return;
 
@@ -773,17 +773,13 @@ function Dashboard({ data }: { data: DashboardData }) {
                 <span className="text-sm font-medium text-indigo-950">
                   Đã chọn {selectedTransactionIds.length.toLocaleString("vi-VN")} giao dịch
                 </span>
-                <select
+                <CampaignPicker
+                  campaigns={data.campaigns}
                   value={bulkCampaignId}
-                  onChange={(event) => setBulkCampaignId(event.target.value)}
+                  onChange={setBulkCampaignId}
                   disabled={isBulkAssigning}
-                  className="min-w-56 rounded-md border border-indigo-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 disabled:opacity-60"
-                >
-                  <option value="">Chọn thiện pháp để gán</option>
-                  {data.campaigns.map((campaign) => (
-                    <option key={campaign.id} value={campaign.id}>{campaign.code}</option>
-                  ))}
-                </select>
+                  placeholder="Chọn thiện pháp để gán"
+                />
                 <button
                   type="button"
                   onClick={bulkAssignTransactions}
@@ -922,6 +918,101 @@ function Dashboard({ data }: { data: DashboardData }) {
   );
 }
 
+function matchesCampaign(campaign: CampaignSummary, query: string) {
+  return normalizeTransferText(`${campaign.code} ${campaign.name}`).includes(query);
+}
+
+function CampaignPicker({
+  campaigns, value, onChange, disabled, placeholder,
+}: {
+  campaigns: CampaignSummary[];
+  value: string;
+  onChange: (id: string) => void;
+  disabled: boolean;
+  placeholder: string;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const selected = campaigns.find((campaign) => campaign.id === value);
+  const search = normalizeTransferText(query);
+  const results = open ? campaigns.filter((campaign) => matchesCampaign(campaign, search)) : [];
+
+  function choose(id: string) {
+    dialog.current?.close();
+    if (!disabled && id !== value) onChange(id);
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        disabled={disabled}
+        onClick={() => {
+          setOpen(true);
+          dialog.current?.showModal();
+          searchInput.current?.focus();
+        }}
+        className="flex min-w-0 flex-1 basis-52 items-center justify-between gap-2 rounded-md border border-zinc-300 bg-white px-2 py-2 text-left text-sm hover:border-indigo-500 disabled:opacity-60"
+      >
+        <span>{selected ? `${selected.code} — ${selected.name}` : placeholder}</span>
+        <Search aria-hidden className="h-4 w-4 shrink-0 text-zinc-500" />
+      </button>
+      <dialog
+        ref={dialog}
+        aria-label="Chọn thiện pháp"
+        onClose={() => {
+          setOpen(false);
+          setQuery("");
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) dialog.current?.close();
+        }}
+        className="m-auto w-[min(32rem,92vw)] rounded-xl bg-white text-left text-sm text-zinc-900 shadow-xl backdrop:bg-zinc-950/50"
+      >
+        <div className="p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-semibold">Chọn thiện pháp</h2>
+            <button type="button" aria-label="Đóng" onClick={() => dialog.current?.close()}>
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          <input
+            ref={searchInput}
+            type="search"
+            aria-label="Tìm theo mã hoặc tên thiện pháp"
+            placeholder="Tìm theo mã hoặc tên thiện pháp"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className="w-full rounded-md border border-zinc-300 px-3 py-2 focus:outline-indigo-600"
+          />
+          <div className="mt-2 max-h-[50dvh] overflow-y-auto">
+            {!query.trim() && value && (
+              <button type="button" className="w-full p-3 text-left text-zinc-600 hover:bg-zinc-50" onClick={() => choose("")}>
+                {placeholder}
+              </button>
+            )}
+            {results.map((campaign) => (
+              <button
+                type="button"
+                key={campaign.id}
+                aria-pressed={campaign.id === value}
+                onClick={() => choose(campaign.id)}
+                className="block w-full rounded-md p-3 text-left hover:bg-indigo-50 aria-pressed:bg-indigo-100"
+              >
+                <strong className="text-indigo-700">{campaign.code}</strong> — {campaign.name}
+              </button>
+            ))}
+            {!results.length && <p className="p-3 text-zinc-500">Không tìm thấy thiện pháp.</p>}
+          </div>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
 function TransactionTable({
   transactions,
   campaigns,
@@ -1043,7 +1134,7 @@ function TransactionTable({
                     <div className="flex flex-wrap gap-1">
                       {transaction.allocations.map((allocation) => (
                         <span key={allocation.campaignId} className="rounded-md border border-violet-200 bg-violet-50 px-2 py-1 text-xs font-medium text-violet-700">
-                          {allocation.campaign.code}: {money(allocation.amount)}
+                          {allocation.campaign.code} — {allocation.campaign.name}: {money(allocation.amount)}
                         </span>
                       ))}
                     </div>
@@ -1058,19 +1149,14 @@ function TransactionTable({
                   )}
                 </td>
                 <td data-label="Gán" className="px-3 py-2">
-                  <div className="flex max-w-52 flex-wrap items-center gap-1.5"><select
-                    value={transaction.campaign?.id ?? ""}
-                    disabled={pendingTransactionId === transaction.id || isBulkAssigning}
-                    onChange={(event) => onAssign(transaction.id, event.target.value || null)}
-                    className="w-32 max-w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
-                  >
-                    <option value="">Chưa phân loại</option>
-                    {campaigns.map((campaign) => (
-                      <option key={campaign.id} value={campaign.id}>
-                        {campaign.code}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex max-w-52 flex-wrap items-center gap-1.5">
+                    <CampaignPicker
+                      campaigns={campaigns}
+                      value={transaction.campaign?.id ?? ""}
+                      disabled={pendingTransactionId === transaction.id || isBulkAssigning}
+                      onChange={(id) => onAssign(transaction.id, id || null)}
+                      placeholder="Chưa phân loại"
+                    />
                   <button type="button" disabled={isBulkAssigning} onClick={() => onSplit(transaction)} className="rounded-md border border-violet-300 bg-white px-2 py-1.5 text-xs font-medium text-violet-700 hover:bg-violet-50 disabled:opacity-50">
                     Chia
                   </button>
@@ -1305,7 +1391,7 @@ function DebitTransactionTable({
                     <div className="flex flex-wrap gap-1">
                       {transaction.allocations.map((allocation) => (
                         <span key={allocation.campaignId} className="rounded-md border border-violet-200 bg-violet-50 px-2 py-1 text-xs font-medium text-violet-700">
-                          {allocation.campaign.code}: {money(allocation.amount)}
+                          {allocation.campaign.code} — {allocation.campaign.name}: {money(allocation.amount)}
                         </span>
                       ))}
                     </div>
@@ -1320,19 +1406,14 @@ function DebitTransactionTable({
                   )}
                 </td>
                 <td data-label="Gán" className="px-3 py-2 align-top">
-                  <div className="flex max-w-52 flex-wrap items-center gap-1.5"><select
-                    value={transaction.campaign?.id ?? ""}
-                    disabled={pendingTransactionId === transaction.id}
-                    onChange={(event) => onAssign(transaction.id, event.target.value || null)}
-                    className="w-32 max-w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
-                  >
-                    <option value="">Chưa gán</option>
-                    {campaigns.map((campaign) => (
-                      <option key={campaign.id} value={campaign.id}>
-                        {campaign.code}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex max-w-52 flex-wrap items-center gap-1.5">
+                    <CampaignPicker
+                      campaigns={campaigns}
+                      value={transaction.campaign?.id ?? ""}
+                      disabled={pendingTransactionId === transaction.id}
+                      onChange={(id) => onAssign(transaction.id, id || null)}
+                      placeholder="Chưa gán"
+                    />
                   <button type="button" onClick={() => onSplit(transaction)} className="rounded-md border border-violet-300 bg-white px-2 py-1.5 text-xs font-medium text-violet-700 hover:bg-violet-50">
                     Chia
                   </button></div>
@@ -1453,6 +1534,8 @@ function SplitTransactionModal({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
   const total = Math.max(transaction.creditAmount, transaction.debitAmount);
+  const [query, setQuery] = useState("");
+  const search = normalizeTransferText(query);
   const existing = new Map(transaction.allocations.map((item) => [item.campaignId, item.amount]));
 
   return (
@@ -1466,9 +1549,23 @@ function SplitTransactionModal({
           <button type="button" onClick={onClose} className="rounded-md p-1 text-zinc-500 hover:bg-zinc-100"><X className="h-5 w-5" /></button>
         </div>
         <p className="mt-4 rounded-md bg-zinc-50 p-3 text-sm text-zinc-700">{transaction.description}</p>
+        <input
+          type="search"
+          aria-label="Tìm theo mã hoặc tên thiện pháp"
+          placeholder="Tìm theo mã hoặc tên thiện pháp"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.preventDefault();
+          }}
+          className="mt-4 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-violet-600"
+        />
         <div className="mt-4 max-h-[50vh] space-y-2 overflow-y-auto pr-1">
+          {!campaigns.some((campaign) => matchesCampaign(campaign, search)) && (
+            <p className="text-sm text-zinc-500">Không tìm thấy thiện pháp.</p>
+          )}
           {campaigns.map((campaign) => (
-            <label key={campaign.id} className="grid grid-cols-[1fr_12rem] items-center gap-3 rounded-md border border-zinc-200 p-3 text-sm">
+            <label key={campaign.id} hidden={!matchesCampaign(campaign, search)} className="grid [&[hidden]]:hidden grid-cols-[1fr_12rem] items-center gap-3 rounded-md border border-zinc-200 p-3 text-sm">
               <span><strong>{campaign.code}</strong><span className="ml-2 text-zinc-500">{campaign.name}</span></span>
               <input
                 name={`allocation-${campaign.id}`}
