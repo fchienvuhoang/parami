@@ -7,6 +7,7 @@ import { decimalToNumber, toPrismaDecimal } from "@/lib/money";
 import { invalidatePublicCampaignCache } from "@/lib/public-campaign";
 
 const updateTransactionSchema = z.object({
+  isRefund: z.boolean().optional(),
   campaignId: z.string().optional().nullable(),
   allocations: z.array(z.object({
     campaignId: z.string().min(1),
@@ -32,6 +33,21 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       },
     });
     if (!previousTransaction) return NextResponse.json({ error: "Không tìm thấy giao dịch." }, { status: 404 });
+    if (body.isRefund !== undefined) {
+      if (body.campaignId !== undefined || body.allocations || decimalToNumber(previousTransaction.creditAmount) <= 0 ||
+          decimalToNumber(previousTransaction.debitAmount) !== 0 || previousTransaction.groupedContribution) {
+        return NextResponse.json({ error: "Chỉ có thể đổi loại khoản tiền vào chưa có danh sách nộp gộp." }, { status: 400 });
+      }
+      await prisma.bankTransaction.update({
+        where: { id, workspace, groupedContribution: null },
+        data: { isRefund: body.isRefund },
+      });
+      invalidatePublicCampaignCache([
+        previousTransaction.campaign?.code,
+        ...previousTransaction.allocations.map((item) => item.campaign.code),
+      ]);
+      return NextResponse.json({ isRefund: body.isRefund });
+    }
     const requestedCampaignIds = body.allocations?.map((item) => item.campaignId) ?? (body.campaignId ? [body.campaignId] : []);
     if (new Set(requestedCampaignIds).size !== requestedCampaignIds.length) {
       return NextResponse.json({ error: "Mỗi thiện pháp chỉ được xuất hiện một lần." }, { status: 400 });

@@ -91,6 +91,7 @@ export async function GET(request: Request) {
         creditAmount: decimalToNumber(transaction.creditAmount),
         balanceAfter:
           transaction.balanceAfter == null ? null : decimalToNumber(transaction.balanceAfter),
+        isRefund: transaction.isRefund,
         matchedKeyword: transaction.matchedKeyword,
         classificationStatus: transaction.classificationStatus,
         campaign: transaction.campaign,

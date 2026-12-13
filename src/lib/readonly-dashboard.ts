@@ -1,3 +1,4 @@
+import { getRefunds } from "@/lib/refunds";
 import type { BankWorkspace } from "@prisma/client";
 import { decimalToNumber } from "@/lib/money";
 import { getPrisma, retryTransientDatabaseRead } from "@/lib/prisma";
@@ -26,7 +27,7 @@ export async function getReadonlyDashboardData(): Promise<ReadonlyWorkspaceSumma
   const workspaces: BankWorkspace[] = ["VIB"];
 
   return retryTransientDatabaseRead(() => Promise.all(workspaces.map(async (workspace) => {
-    const [account, campaigns, transactionSums, totalIncome, allocations] = await Promise.all([
+    const [account, campaigns, transactionSums, totalIncome, refunds, allocations] = await Promise.all([
       prisma.bankAccount.findFirst({
         where: { workspace },
         orderBy: { updatedAt: "desc" },
@@ -50,9 +51,10 @@ export async function getReadonlyDashboardData(): Promise<ReadonlyWorkspaceSumma
         _count: { _all: true },
       }),
       prisma.bankTransaction.aggregate({
-        where: { workspace },
+        where: { workspace, isRefund: false },
         _sum: { creditAmount: true },
       }),
+      getRefunds(workspace),
       prisma.transactionAllocation.findMany({
         where: { transaction: { workspace, creditAmount: { gt: 0 } } },
         select: { campaignId: true, transactionId: true, amount: true },
@@ -81,7 +83,7 @@ export async function getReadonlyDashboardData(): Promise<ReadonlyWorkspaceSumma
           code: campaign.code,
           name: campaign.name,
           status: campaign.status,
-          income: decimalToNumber(summary?._sum.creditAmount) + (allocated?.income ?? 0),
+          income: decimalToNumber(summary?._sum.creditAmount) + (allocated?.income ?? 0) - refunds.forCampaign(campaign.id),
           transactionCount: (summary?._count._all ?? 0) + (allocated?.transactionIds.size ?? 0),
         };
       }),

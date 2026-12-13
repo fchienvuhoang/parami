@@ -1,3 +1,4 @@
+import { getRefunds } from "@/lib/refunds";
 import { getFundTransfers, fundTransferBalance } from "@/lib/fund-transfers";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { decimalToNumber } from "@/lib/money";
@@ -9,6 +10,7 @@ export type PublicCampaignData = {
   name: string;
   description: string | null;
   status: "ACTIVE" | "PAUSED" | "COMPLETED";
+  refunds: number;
   income: number;
   expenses: number;
   balance: number;
@@ -42,6 +44,7 @@ export type PublicCampaignTransaction = {
   description: string;
   transactionCode: string;
   debitAmount: number;
+  isRefund: boolean;
   creditAmount: number;
   groupedContribution: {
     title: string;
@@ -129,6 +132,7 @@ async function loadPublicCampaignData(code: string): Promise<PublicCampaignData 
   const campaign = await prisma.campaign.findUnique({
     where: { code: normalizedCode },
     select: {
+      workspace: true,
       id: true,
       code: true,
       name: true,
@@ -143,7 +147,9 @@ async function loadPublicCampaignData(code: string): Promise<PublicCampaignData 
 
   const hasMonthlyExpenseStatistics = MONTHLY_EXPENSE_CAMPAIGN_CODES.has(campaign.code);
 
-  const [transactionSums, transactions, monthlyTransactions, openingAllocation, allocatedTransactions, groupedContributionBatches, fundTransfers] = await Promise.all([
+  const [refundTotals, donationCount, transactionSums, transactions, monthlyTransactions, openingAllocation, allocatedTransactions, groupedContributionBatches, fundTransfers] = await Promise.all([
+    getRefunds(campaign.workspace, campaign.id),
+    prisma.bankTransaction.count({ where: { campaignId: campaign.id, isRefund: false, creditAmount: { gt: 0 } } }),
     prisma.bankTransaction.aggregate({
       where: {
         campaignId: campaign.id,
@@ -152,7 +158,6 @@ async function loadPublicCampaignData(code: string): Promise<PublicCampaignData 
         creditAmount: true,
         debitAmount: true,
       },
-      _count: true,
     }),
     prisma.bankTransaction.findMany({
       where: {
@@ -163,7 +168,7 @@ async function loadPublicCampaignData(code: string): Promise<PublicCampaignData 
         transactionDate: true,
         createdAt: true,
         statementRow: true,
-        description: true,
+        description: true, isRefund: true,
         transactionCode: true,
         debitAmount: true,
         creditAmount: true,
@@ -193,7 +198,7 @@ async function loadPublicCampaignData(code: string): Promise<PublicCampaignData 
           select: {
             id: true,
             transactionDate: true,
-            description: true,
+            description: true, isRefund: true,
             debitAmount: true,
             creditAmount: true,
           },
@@ -214,7 +219,7 @@ async function loadPublicCampaignData(code: string): Promise<PublicCampaignData 
             transactionDate: true,
             createdAt: true,
             statementRow: true,
-            description: true,
+            description: true, isRefund: true,
             transactionCode: true,
             debitAmount: true,
             creditAmount: true,
@@ -234,8 +239,9 @@ async function loadPublicCampaignData(code: string): Promise<PublicCampaignData 
     decimalToNumber(item.transaction.creditAmount) > 0 ? sum + decimalToNumber(item.amount) : sum, 0);
   const allocatedExpenses = allocatedTransactions.reduce((sum, item) =>
     decimalToNumber(item.transaction.debitAmount) > 0 ? sum + decimalToNumber(item.amount) : sum, 0);
-  const income = decimalToNumber(transactionSums._sum.creditAmount) + allocatedIncome;
-  const expenses = decimalToNumber(transactionSums._sum.debitAmount) + allocatedExpenses;
+  const refunds = refundTotals.forCampaign(campaign.id);
+  const income = decimalToNumber(transactionSums._sum.creditAmount) + allocatedIncome - refunds;
+  const expenses = decimalToNumber(transactionSums._sum.debitAmount) + allocatedExpenses - refunds;
   const openingBalance = decimalToNumber(openingAllocation?.amount);
   const monthlyExpenseMap = new Map<string, PublicCampaignMonthlyExpense>();
 
@@ -251,7 +257,9 @@ async function loadPublicCampaignData(code: string): Promise<PublicCampaignData 
     };
     const creditAmount = decimalToNumber(transaction.creditAmount);
     const debitAmount = decimalToNumber(transaction.debitAmount);
-    if (creditAmount > 0) {
+    if (transaction.isRefund) {
+      current.amount -= creditAmount;
+    } else if (creditAmount > 0) {
       current.incomeTransactionCount += 1;
       current.incomeAmount += creditAmount;
     }
@@ -283,7 +291,9 @@ async function loadPublicCampaignData(code: string): Promise<PublicCampaignData 
       transactions: [],
     };
     const amount = decimalToNumber(allocation.amount);
-    if (creditAmount > 0) {
+    if (transaction.isRefund) {
+      current.amount -= amount;
+    } else if (creditAmount > 0) {
       current.incomeTransactionCount += 1;
       current.incomeAmount += amount;
     }
@@ -319,7 +329,7 @@ async function loadPublicCampaignData(code: string): Promise<PublicCampaignData 
     name: campaign.name,
     description: campaign.description,
     status: campaign.status,
-    income,
+    income, refunds,
     expenses,
     balance: openingBalance + income - expenses + fundTransferBalance(fundTransfers, campaign.id),
     transfers: fundTransfers.filter((transfer) => transfer.sourceCampaignId === campaign.id || transfer.destinationCampaignId === campaign.id).map((transfer) => {
@@ -329,8 +339,8 @@ async function loadPublicCampaignData(code: string): Promise<PublicCampaignData 
         amount: decimalToNumber(transfer.amount), transferredAt: transfer.transferredAt.toISOString(), note: transfer.note };
     }),
     transactionCount:
-      transactionSums._count
-      + allocatedTransactions.length
+      donationCount
+      + allocatedTransactions.filter(({transaction}) => !transaction.isRefund && decimalToNumber(transaction.creditAmount) > 0).length
       + groupedContributionBatches.reduce((sum, batch) => sum + batch._count.entries - 1, 0),
     monthlyExpenses: [...monthlyExpenseMap.values()].sort((left, right) => right.month.localeCompare(left.month)),
     transactions: [
@@ -339,7 +349,7 @@ async function loadPublicCampaignData(code: string): Promise<PublicCampaignData 
       transactionDate: transaction.transactionDate.toISOString(),
       createdAt: transaction.createdAt.toISOString(),
       statementRow: transaction.statementRow,
-      description: transaction.description,
+      description: transaction.description, isRefund: transaction.isRefund,
       transactionCode: transaction.transactionCode,
       debitAmount: decimalToNumber(transaction.debitAmount),
       creditAmount: decimalToNumber(transaction.creditAmount),
@@ -361,7 +371,7 @@ async function loadPublicCampaignData(code: string): Promise<PublicCampaignData 
         transactionDate: transaction.transactionDate.toISOString(),
         createdAt: transaction.createdAt.toISOString(),
         statementRow: transaction.statementRow,
-        description: transaction.description,
+        description: transaction.description, isRefund: transaction.isRefund,
         transactionCode: transaction.transactionCode,
         debitAmount: decimalToNumber(transaction.debitAmount) > 0 ? decimalToNumber(amount) : 0,
         creditAmount: decimalToNumber(transaction.creditAmount) > 0 ? decimalToNumber(amount) : 0,
@@ -386,7 +396,7 @@ export function getCachedPublicCampaignData(code: string) {
   const normalizedCode = makeCampaignCode(code);
   return unstable_cache(
     () => getPublicCampaignData(normalizedCode),
-    ["public-campaign-data-v11", normalizedCode],
+    ["public-campaign-data-v12", normalizedCode],
     { revalidate: false, tags: [publicCampaignDataTag(normalizedCode)] },
   )();
 }

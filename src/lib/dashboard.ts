@@ -1,3 +1,4 @@
+import { getRefunds } from "@/lib/refunds";
 import { getFundTransfers, fundTransferBalance } from "@/lib/fund-transfers";
 import { decimalToNumber } from "@/lib/money";
 import type { BankWorkspace } from "@prisma/client";
@@ -92,6 +93,7 @@ export type TransactionSummary = {
   debitAmount: number;
   creditAmount: number;
   balanceAfter: number | null;
+  isRefund: boolean;
   matchedKeyword: string | null;
   classificationStatus: "MATCHED" | "UNMATCHED" | "MANUAL";
   campaign: {
@@ -146,7 +148,7 @@ async function loadDashboardState(workspace: BankWorkspace): Promise<DashboardSt
       latestImport,
       openingBalance,
       transactionAllocations,
-      fundTransfers,
+      refunds, fundTransfers,
     ] = await Promise.all([
       prisma.campaign.findMany({
         where: { workspace },
@@ -284,7 +286,7 @@ async function loadDashboardState(workspace: BankWorkspace): Promise<DashboardSt
           transaction: { select: { creditAmount: true, debitAmount: true } },
         },
       }),
-      getFundTransfers(),
+      getRefunds(workspace), getFundTransfers(),
     ]);
 
     const txByCampaign = new Map(
@@ -313,9 +315,10 @@ async function loadDashboardState(workspace: BankWorkspace): Promise<DashboardSt
 
     const campaignSummaries = campaigns.map((campaign) => {
       const tx = txByCampaign.get(campaign.id);
-      const income = tx?.income ?? 0;
+      const refund = refunds.forCampaign(campaign.id);
+      const income = (tx?.income ?? 0) - refund;
       const debit = tx?.debit ?? 0;
-      const expensesAmount = debit;
+      const expensesAmount = debit - refund;
       const initialAmount = decimalToNumber(
         openingBalance?.allocations.find((allocation) => allocation.campaignId === campaign.id)?.amount,
       );
@@ -343,9 +346,9 @@ async function loadDashboardState(workspace: BankWorkspace): Promise<DashboardSt
       } satisfies CampaignSummary;
     });
 
-    const totalIncome = decimalToNumber(overallTransactionSums._sum.creditAmount);
+    const totalIncome = decimalToNumber(overallTransactionSums._sum.creditAmount) - refunds.total;
     const totalDebit = decimalToNumber(overallTransactionSums._sum.debitAmount);
-    const totalExpenses = totalDebit;
+    const totalExpenses = totalDebit - refunds.total;
 
     return {
       ok: true,
@@ -384,6 +387,7 @@ async function loadDashboardState(workspace: BankWorkspace): Promise<DashboardSt
           creditAmount: decimalToNumber(transaction.creditAmount),
           balanceAfter:
             transaction.balanceAfter == null ? null : decimalToNumber(transaction.balanceAfter),
+          isRefund: transaction.isRefund,
           matchedKeyword: transaction.matchedKeyword,
           classificationStatus: transaction.classificationStatus,
           campaign: transaction.campaign,
@@ -417,6 +421,7 @@ async function loadDashboardState(workspace: BankWorkspace): Promise<DashboardSt
           creditAmount: decimalToNumber(transaction.creditAmount),
           balanceAfter:
             transaction.balanceAfter == null ? null : decimalToNumber(transaction.balanceAfter),
+          isRefund: transaction.isRefund,
           matchedKeyword: transaction.matchedKeyword,
           classificationStatus: transaction.classificationStatus,
           campaign: transaction.campaign,

@@ -41,7 +41,7 @@ export function InternalCampaignReport({ campaigns }: { campaigns: InternalCampa
         <table className="w-full table-fixed text-left text-sm">
           <caption className="sr-only">{tab === "active" ? "Thiện pháp đang hoạt động hoặc còn số dư" : "Thiện pháp hoàn tất và hết số dư"}</caption>
           <colgroup><col style={{ width: "45%" }} /><col style={{ width: "17%" }} /><col style={{ width: "17%" }} /><col style={{ width: "21%" }} /></colgroup>
-          <thead className="bg-stone-100 text-xs text-stone-600"><tr><th scope="col" className="p-3">Thiện pháp</th><th scope="col" className="p-3 text-right">Tổng thu</th><th scope="col" className="p-3 text-right">Tổng chi</th><th scope="col" className="p-3 text-right">Còn lại</th></tr></thead>
+          <thead className="bg-stone-100 text-xs text-stone-600"><tr><th scope="col" className="p-3">Thiện pháp</th><th scope="col" className="p-3 text-right">Tổng thu</th><th scope="col" className="p-3 text-right">Thực chi</th><th scope="col" className="p-3 text-right">Còn lại</th></tr></thead>
           <tbody className="divide-y divide-stone-100">
             {visible.map((campaign, index) => (
               <tr key={campaign.code} className="hover:bg-emerald-50/40">
@@ -73,7 +73,7 @@ export function InternalCampaignReport({ campaigns }: { campaigns: InternalCampa
 
 function CampaignLink({ campaign, index }: { campaign: InternalCampaignSummary; index: number }) {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
-  const path = `/thien-phap/${encodeURIComponent(campaign.code)}`;
+  const path = `/tp/${encodeURIComponent(campaign.code)}`;
 
   async function copyLink() {
     try {
@@ -86,7 +86,7 @@ function CampaignLink({ campaign, index }: { campaign: InternalCampaignSummary; 
 
   return (
     <div className="min-w-0">
-      <a href={`/thien-phap/${encodeURIComponent(campaign.code)}`} target="_blank" rel="noreferrer" className="break-words font-medium leading-5 text-zinc-900 hover:text-emerald-700 hover:underline">
+      <a href={`/tp/${encodeURIComponent(campaign.code)}`} target="_blank" rel="noreferrer" className="break-words font-medium leading-5 text-zinc-900 hover:text-emerald-700 hover:underline">
         <span className="mr-1 font-semibold text-stone-500">{index}.</span> {campaign.name} <ExternalLink aria-hidden="true" className="inline h-3 w-3" />
       </a>
       <div className="mt-1 flex items-center gap-2">

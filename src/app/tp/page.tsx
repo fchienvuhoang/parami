@@ -52,7 +52,7 @@ export default async function PublicCampaignListPage() {
               )}
 
               <a
-                href={`/thien-phap/${encodeURIComponent(campaign.code)}`}
+                href={`/tp/${encodeURIComponent(campaign.code)}`}
                 className="mt-6 inline-flex w-full items-center justify-between gap-2 border-t border-stone-100 pt-5 text-sm font-semibold text-emerald-800 transition group-hover:text-emerald-600"
               >
                 Xem thiện pháp

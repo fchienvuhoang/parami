@@ -4,8 +4,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{
       source: "/thien-phap/8monvatdung",
-      destination: "/thien-phap/tp03",
+      destination: "/tp/tp03",
       permanent: false,
+    }, {
+      source: "/thien-phap/:path*",
+      destination: "/tp/:path*",
+      permanent: true,
     }];
   },
   async headers() {

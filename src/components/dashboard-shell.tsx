@@ -315,7 +315,7 @@ function Dashboard({ data }: { data: DashboardData }) {
     }
   }
 
-  async function assignTransaction(transactionId: string, campaignId: string | null) {
+  async function assignTransaction(transactionId: string, campaignId: string | null, isRefund?: boolean) {
     setError(null);
     setMessage(null);
     setPendingTransactionId(transactionId);
@@ -325,7 +325,7 @@ function Dashboard({ data }: { data: DashboardData }) {
         await fetch(`/api/transactions/${transactionId}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ campaignId }),
+          body: JSON.stringify(isRefund === undefined ? { campaignId } : { isRefund }),
         }),
       );
       setTransactionReloadKey((value) => value + 1);
@@ -1045,7 +1045,7 @@ function TransactionTable({
   selectedTransactionIds: string[];
   isBulkAssigning: boolean;
   onSelectionChange: (transactionIds: string[]) => void;
-  onAssign: (transactionId: string, campaignId: string | null) => void;
+  onAssign: (transactionId: string, campaignId: string | null, isRefund?: boolean) => void;
   onDetail: (transaction: TransactionSummary) => void;
   onSplit: (transaction: TransactionSummary) => void;
   onContribution: (transaction: TransactionSummary) => void;
@@ -1139,6 +1139,7 @@ function TransactionTable({
                 </td>
                 <td data-label="Có" className="whitespace-nowrap px-3 py-2 text-right font-medium text-indigo-700">
                   {transaction.creditAmount > 0 ? money(transaction.creditAmount) : "-"}
+                  {transaction.isRefund && <div className="text-xs text-amber-700">Hoàn tiền</div>}
                 </td>
                 <td data-label="Nợ" className="whitespace-nowrap px-3 py-2 text-right text-amber-700">
                   {transaction.debitAmount > 0 ? money(transaction.debitAmount) : "-"}
@@ -1174,7 +1175,22 @@ function TransactionTable({
                   <button type="button" disabled={isBulkAssigning} onClick={() => onSplit(transaction)} className="rounded-md border border-violet-300 bg-white px-2 py-1.5 text-xs font-medium text-violet-700 hover:bg-violet-50 disabled:opacity-50">
                     Chia
                   </button>
-                  {transaction.creditAmount > 0 ? (
+                  {transaction.creditAmount > 0 && !transaction.groupedContribution && (
+                    <button
+                      type="button"
+                      disabled={isBulkAssigning || pendingTransactionId === transaction.id}
+                      className="whitespace-nowrap rounded-md border border-amber-300 bg-amber-50 px-2 py-1.5 text-xs font-medium text-amber-900 disabled:opacity-50"
+                      onClick={() => {
+                        const action = transaction.isRefund ? "Bỏ đánh dấu hoàn tiền cho" : "Đánh dấu hoàn tiền cho";
+                        if (window.confirm(`${action} giao dịch ${money(transaction.creditAmount)}? Chỉ thay đổi phân loại trên sao kê.`)) {
+                          onAssign(transaction.id, transaction.campaign?.id ?? null, !transaction.isRefund);
+                        }
+                      }}
+                    >
+                      {transaction.isRefund ? "Bỏ đánh dấu hoàn tiền" : "Đánh dấu hoàn tiền"}
+                    </button>
+                  )}
+                  {transaction.creditAmount > 0 && !transaction.isRefund ? (
                     <button
                       type="button"
                       disabled={isBulkAssigning}
@@ -1236,7 +1252,7 @@ function CampaignTable({
               <th className="px-3 py-2">Trạng thái</th>
               <th className="px-3 py-2">Từ khóa</th>
               <th className="px-3 py-2 text-right">Tổng thu</th>
-              <th className="px-3 py-2 text-right">Tổng chi</th>
+              <th className="px-3 py-2 text-right">Thực chi</th>
               <th className="px-3 py-2 text-right">Còn lại</th>
               <th className="px-3 py-2 text-right">GD</th>
               <th className="px-3 py-2 text-right">Link công khai</th>
@@ -1304,7 +1320,7 @@ function CampaignTable({
                 <td data-label="Tổng thu" className="whitespace-nowrap px-3 py-2 text-right font-medium text-indigo-700">
                   {money(campaign.income)}
                 </td>
-                <td data-label="Tổng chi" className="whitespace-nowrap px-3 py-2 text-right text-amber-700">
+                <td data-label="Thực chi" className="whitespace-nowrap px-3 py-2 text-right text-amber-700">
                   {money(campaign.expenses)}
                 </td>
                 <td data-label="Còn lại" className="whitespace-nowrap px-3 py-2 text-right font-semibold text-zinc-950">
@@ -1363,7 +1379,7 @@ function DebitTransactionTable({
   transactions: TransactionSummary[];
   campaigns: CampaignSummary[];
   pendingTransactionId: string | null;
-  onAssign: (transactionId: string, campaignId: string | null) => void;
+  onAssign: (transactionId: string, campaignId: string | null, isRefund?: boolean) => void;
   onSplit: (transaction: TransactionSummary) => void;
 }) {
   return (
@@ -1469,15 +1485,15 @@ function FundSummaryTable({ data }: { data: DashboardData }) {
       className: "text-indigo-700",
     },
     {
-      label: "Tổng chi đã ghi nhận",
+      label: "Thực chi",
       value: totalExpenses,
-      note: "Cộng cột NỢ trong sao kê.",
+      note: "Tổng tiền ra trừ các khoản hoàn tiền.",
       className: "text-amber-700",
     },
     {
       label: "Số tiền hiện tại",
       value: currentAmount,
-      note: "Tổng thu các thiện pháp trừ tổng chi.",
+      note: "Số dư đầu kỳ cộng tiền vào và trừ tiền ra.",
       className: "text-zinc-950",
     },
     {
@@ -1663,7 +1679,7 @@ function TransactionDetailModal({
           </p>
           <p className="mt-1 text-3xl font-bold tracking-tight text-amber-950 drop-shadow-[0_1px_1px_rgba(255,255,255,0.95)]">{money(amount)}</p>
           <span className="mt-3 inline-flex rounded-full bg-white/65 px-3 py-1 text-xs font-semibold text-amber-950 shadow-sm backdrop-blur-[1px]">
-            {isCredit ? "Tiền vào" : "Tiền ra"}
+            {transaction.isRefund ? "Hoàn tiền" : isCredit ? "Tiền vào" : "Tiền ra"}
           </span>
         </div>
 
@@ -2415,7 +2431,7 @@ function campaignPayloadFromForm(formData: FormData) {
 }
 
 function publicCampaignPath(code: string) {
-  return `/thien-phap/${encodeURIComponent(code)}`;
+  return `/tp/${encodeURIComponent(code)}`;
 }
 
 function campaignStatementText(campaign: CampaignSummary, publicUrl: string, includeVietnamese = false) {

@@ -25,6 +25,7 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
     const transaction = await prisma.bankTransaction.findFirst({
       where: { id, workspace },
       select: {
+        isRefund: true,
         creditAmount: true,
         campaignId: true,
         campaign: { select: { code: true } },
@@ -35,6 +36,7 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
     if (!transaction) {
       return NextResponse.json({ error: "Không tìm thấy giao dịch." }, { status: 404 });
     }
+    if (transaction.isRefund) return NextResponse.json({ error: "Khoản hoàn tiền không thể nộp gộp." }, { status: 400 });
     if (decimalToNumber(transaction.creditAmount) <= 0) {
       return NextResponse.json({ error: "Chỉ có thể nhập danh sách hùn phước cho giao dịch Có." }, { status: 400 });
     }

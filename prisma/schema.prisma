@@ -137,6 +137,7 @@ model BankTransaction {
   statementRow          Int?
   description           String               @db.Text
   normalizedDescription String               @db.Text
+  isRefund              Boolean              @default(false)
   transactionCode       String               @unique
   debitAmount           Decimal              @default(0) @db.Decimal(18, 2)
   creditAmount          Decimal              @default(0) @db.Decimal(18, 2)

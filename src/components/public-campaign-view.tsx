@@ -25,14 +25,15 @@ const statusClassNames = {
 
 export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
   const [query, setQuery] = useState("");
-  const [transactionFilter, setTransactionFilter] = useState<"all" | "income" | "expense">("all");
+  const [transactionFilter, setTransactionFilter] = useState<"all" | "income" | "refund" | "expense">("all");
   const [detailTransaction, setDetailTransaction] = useState<PublicCampaignTransaction | null>(null);
   const normalizedQuery = normalizeTransferText(query);
   const showMonthlyExpenses = MONTHLY_EXPENSE_CAMPAIGN_CODES.has(data.code);
 
   const filteredTransactions = useMemo(() => {
     return data.transactions.filter((transaction) => {
-      if (transactionFilter === "income" && transaction.creditAmount <= 0) return false;
+      if (transactionFilter === "refund" && !transaction.isRefund) return false;
+      if (transactionFilter === "income" && (transaction.isRefund || transaction.creditAmount <= 0)) return false;
       if (transactionFilter === "expense" && transaction.creditAmount > 0) return false;
       if (!normalizedQuery) return true;
       const searchableText = [
@@ -79,6 +80,11 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
               <dd className="mt-1 text-sm font-semibold tabular-nums text-emerald-950 sm:text-base">{data.transactionCount.toLocaleString("vi-VN")}</dd>
             </div>
           </dl>
+          {data.refunds > 0 && (
+            <p className="mt-2 text-xs text-stone-700">
+              Đã trừ {money(data.refunds)} hoàn tiền khỏi tổng chi. Khoản này không tính vào tiền và số lượt hùn phước.
+            </p>
+          )}
         </div>
       </header>
 
@@ -91,7 +97,7 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
               {data.transfers.map((transfer) => (
                 <div key={transfer.id} className="rounded-md border border-amber-200 bg-white p-3 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <a href={`/thien-phap/${transfer.otherCode}`} className="font-semibold text-amber-900 underline">
+                    <a href={`/tp/${transfer.otherCode}`} className="font-semibold text-amber-900 underline">
                       {transfer.direction === "IN" ? "Chuyển vào từ" : "Chuyển đi sang"} {transfer.otherCode.toUpperCase()}
                     </a>
                     <span className={`font-semibold tabular-nums ${transfer.direction === "IN" ? "text-emerald-700" : "text-red-700"}`}>
@@ -130,7 +136,7 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
                         <div className="mt-0.5 whitespace-nowrap font-semibold tabular-nums text-emerald-800">{money(summary.incomeAmount)}</div>
                       </div>
                       <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2">
-                        <div className="text-[10px] font-semibold uppercase tracking-wide text-red-700">Tổng chi</div>
+                        <div className="text-[10px] font-semibold uppercase tracking-wide text-red-700">Thực chi</div>
                         <div className="mt-0.5 whitespace-nowrap font-semibold tabular-nums text-red-700">{money(summary.amount)}</div>
                       </div>
                     </div>
@@ -206,7 +212,7 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
           </div>
 
           <div aria-label="Lọc giao dịch" className="mt-4 flex gap-2 overflow-x-auto border-t border-stone-100 py-3">
-            {([{ value: "all", label: "Tất cả" }, { value: "income", label: "Hùn phước" }, { value: "expense", label: "Cúng dường" }] as const).map((filter) => (
+            {([{ value: "all", label: "Tất cả" }, { value: "income", label: "Hùn phước" }, { value: "expense", label: "Cúng dường" }, { value: "refund", label: "Hoàn tiền" }] as const).map((filter) => (
               <button key={filter.value} type="button" aria-pressed={transactionFilter === filter.value} onClick={() => setTransactionFilter(filter.value)} className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition ${transactionFilter === filter.value ? "bg-emerald-950 text-white" : "text-stone-500 hover:bg-stone-50"}`}>{filter.label}</button>
             ))}
           </div>
@@ -318,7 +324,7 @@ function PublicTransactionDetailModal({
             {money(meta.amount)}
           </p>
           <span className="mt-3 inline-flex rounded-full bg-white/65 px-3 py-1 text-xs font-semibold text-amber-950 shadow-sm backdrop-blur-[1px]">
-            {transaction.creditAmount > 0 ? "Tiền vào" : "Tiền ra"}
+            {transaction.isRefund ? "Hoàn tiền" : transaction.creditAmount > 0 ? "Tiền vào" : "Tiền ra"}
           </span>
         </div>
 
@@ -398,7 +404,7 @@ function PublicDetailRow({
 function transactionMeta(transaction: PublicCampaignTransaction) {
   if (transaction.creditAmount > 0) {
     return {
-      label: transaction.groupedContribution ? "Hùn phước nộp gộp" : "Hùn phước",
+      label: transaction.isRefund ? "Hoàn tiền" : transaction.groupedContribution ? "Hùn phước nộp gộp" : "Hùn phước",
       amount: transaction.creditAmount,
       className: "border-emerald-200 bg-emerald-50 text-emerald-700",
       amountClassName: "text-zinc-950",
