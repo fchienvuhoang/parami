@@ -3,6 +3,7 @@
 import { useModalEscape } from "./use-modal-escape";
 import { PUBLIC_ORIGIN } from "@/lib/public-url";
 import { groupCampaigns } from "@/lib/campaign-groups";
+import { nextCampaignDefaults } from "@/lib/campaign-defaults";
 
 import {
   AlertCircle,
@@ -859,6 +860,7 @@ function Dashboard({ data }: { data: DashboardData }) {
         {campaignModal ? (
           <CampaignModal
             state={campaignModal}
+            defaults={nextCampaignDefaults(data.campaigns)}
             error={error}
             isSaving={isSavingCampaign}
             isDeleting={campaignModal.mode === "edit" && deletingCampaignId === campaignModal.campaign.id}
@@ -1993,6 +1995,7 @@ function OpeningBalanceModal({
 
 function CampaignModal({
   state,
+  defaults,
   error,
   isSaving,
   isDeleting,
@@ -2002,6 +2005,7 @@ function CampaignModal({
   onDelete,
 }: {
   state: CampaignModalState;
+  defaults: ReturnType<typeof nextCampaignDefaults>;
   error: string | null;
   isSaving: boolean;
   isDeleting: boolean;
@@ -2143,7 +2147,7 @@ function CampaignModal({
             </div>
           ) : null}
           <div className="grid gap-4 md:grid-cols-2">
-            <Input name="code" label="Mã" defaultValue={campaign?.code ?? ""} placeholder="cntt10" required />
+            <Input name="code" label="Mã" defaultValue={campaign?.code ?? defaults.code} placeholder="TP31" required />
             <Select name="status" label="Trạng thái" defaultValue={campaign?.status ?? "ACTIVE"}>
               <option value="ACTIVE">Đang chạy</option>
               <option value="PAUSED">Tạm dừng</option>
@@ -2161,8 +2165,8 @@ function CampaignModal({
             name="keywords"
             label="Từ khóa"
             rows={5}
-            defaultValue={campaign?.keywords.map((keyword) => keyword.keyword).join("\n") ?? ""}
-            placeholder={"cntt10\nchùa tam tạng 10\ncung duong y ao"}
+            defaultValue={campaign?.keywords.map((keyword) => keyword.keyword).join("\n") ?? defaults.keywords}
+            placeholder={"thien phap 31\nthien phap tp31"}
           />
           <Textarea name="description" label="Ghi chú" rows={3} defaultValue={campaign?.description ?? ""} />
 
